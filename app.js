@@ -122,48 +122,32 @@ function showTab(name) {
   renderHouse(name);
 }
 
-// ---------- 자체 광고: 우리 다른 앱·채널 알리기 (공용 자체광고.json 하나만 읽는다) ----------
-// 서버본을 먼저 받고, 못 받으면 앱에 넣은 사본(data/house-ads.json). 자기 앱·이 채널과 live:false 는 뺀다.
-const HOUSE_URL = 'https://sortemax.duriup.com.br/house-ads.json';
-const HOUSE_SELF = ['cine', 'yt-cine'];
-const H = { ads: [], turn: 0 };
-async function loadHouse() {
-  for (const u of [HOUSE_URL, 'data/house-ads.json']) {
-    try {
-      const j = await (await fetch(u, { cache: 'no-cache' })).json();
-      const ads = (j.ads || []).filter((a) => a.live && !HOUSE_SELF.includes(a.id) && a.url);
-      if (ads.length) { H.ads = ads; H.turn = Math.floor(Math.random() * ads.length); break; }
-    } catch {}
-  }
-  $('#moreCard').hidden = !H.ads.length;
-  if (S.tab) renderHouse(S.tab);
-  if (!$('#moreSheet').hidden) openMore();
-}
-const houseLine = (a) => (a.line && (a.line[S.lang] || a.line.en || a.line.pt)) || '';
-const houseItem = (a, cls) => `<a class="${cls}" href="${esc(a.url)}" target="_blank" rel="noopener">
-  <img src="${esc(a.icon || '')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
-  <span class="h-txt"><b>${esc(a.name)}</b><small>${esc(houseLine(a))}</small></span><i>›</i></a>`;
-// 탭을 열 때마다 그 탭 아래 띠에 다음 앱 하나(돌아가며)
-function renderHouse(name, same) {
-  const box = $(`#tab-${name} [data-house]`);
-  if (!box) return;
-  const n = H.ads.length;
-  if (!n) { box.innerHTML = ''; return; }
-  const i = same ? H.turn - 1 : H.turn++;     // same: 언어만 바뀜 → 같은 앱을 새 언어로
-  const a = H.ads[((i % n) + n) % n];
-  box.innerHTML = houseItem(a, 'house-band');
-}
-function openMore() {
-  $('#moreList').innerHTML = H.ads.map((a) => houseItem(a, 'more-item')).join('');
-  $('#moreSheet').hidden = false;
+// ---------- 서로 광고 띠: 공용 kit 띠 하나(#dkStrip)를 지금 탭 아래 자리로 옮긴다 [1128 공동지시] ----------
+function renderHouse(name) {
+  const slot = $(`#tab-${name} [data-house]`), strip = $('#dkStrip');
+  if (slot && strip && strip.parentNode !== slot) slot.appendChild(strip);
 }
 
 // ---------- 정보: 채널·사용법·문의 ----------
 const CONTACT = 'contato@duriup.com.br';
+const APP_VERSION = '1.0.0';
+const SHARE_URL = 'https://cine.duriup.com.br/';
+const SHARE_TEXT = {
+  pt: 'Música de cinema para focar, relaxar e dormir — grátis, no navegador:',
+  es: 'Música de cine para concentrarte, relajarte y dormir — gratis, en el navegador:',
+  en: 'Movie music to focus, relax and sleep — free, in your browser:',
+  ko: '집중·휴식·수면을 위한 영화 음악 — 무료, 브라우저에서 바로:',
+  zh: '用于专注、放松和睡眠的电影音乐——免费，浏览器即用：'
+};
+// Mais 탭 2번 칸: 이 앱 고유 설정 바로가기
+const MAIS_SETTINGS = [
+  { icon: '🌐', label: { pt: 'Idioma', es: 'Idioma', en: 'Language', ko: '언어', zh: '语言' },
+    onClick: () => { showTab('home'); $('#langMenu').hidden = false; } },
+  { icon: '⏰', label: { pt: 'Alarme', es: 'Alarma', en: 'Alarm', ko: '알람', zh: '闹钟' },
+    onClick: () => { showTab('sleep'); $('#alarmCard').scrollIntoView({ behavior: 'smooth' }); } }
+];
 function renderInfo() {
   $('#howList').innerHTML = [1, 2, 3, 4, 5].map((i) => `<li>${esc(t('how' + i))}</li>`).join('');
-  $('#mailAddr').textContent = t('sendMail') + ' · ' + CONTACT;
-  $('#mailLink').href = `mailto:${CONTACT}?subject=${encodeURIComponent('Cinema Ballad app')}`;
   if (S.data && S.data.channel) $('#subLink').href = S.data.channel + '?sub_confirmation=1';
   $('#appVer').textContent = S.data && S.data.version ? S.data.version.slice(0, 8) : '';
 }
@@ -799,7 +783,7 @@ document.addEventListener('click', (e) => {
   const d = b.dataset;
   if (d.mode) return openMode(d.mode);
   if (d.tab) return showTab(d.tab);
-  if (d.lang) { S.lang = d.lang; store.set('lang', S.lang); $('#langMenu').hidden = true; applyLang(); if (window.DuriupKit) DuriupKit.relang(); return renderHouse(S.tab, true); }
+  if (d.lang) { S.lang = d.lang; store.set('lang', S.lang); $('#langMenu').hidden = true; applyLang(); if (window.DuriupKit) DuriupKit.relang(); return; }
   if (d.min !== undefined) { setTimer(+d.min); $('#timerSheet').hidden = true; return; }
   if (d.mcat) { S.musicCat = d.mcat; return renderMusic(); }
   if (d.scat) { S.soundCat = d.scat; return renderSounds(); }
@@ -843,7 +827,6 @@ document.addEventListener('click', (e) => {
     case 'breathGo': runBreath(); break;
     case 'breathStop': stopBreath(); renderBreathSetup(); break;
     case 'cueBtn': B.cue = !B.cue; store.set('breathCue', B.cue); renderBreathSetup(); break;
-    case 'moreBtn': openMore(); break;
   }
 });
 document.addEventListener('input', (e) => {
@@ -877,8 +860,10 @@ window.CineApp = {
   prev() { prevTrack(); },
   next() { if (S.mode) { if (S.playing) playTrack(nextTrack(), false); else { S.cur = null; start(); } } },
   back() {
-    for (const id of ['#timerSheet', '#alarmSoundSheet', '#mixSheet', '#moreSheet', '#langMenu'])
+    for (const id of ['#timerSheet', '#alarmSoundSheet', '#mixSheet', '#langMenu'])
       if (!$(id).hidden) { $(id).hidden = true; pv.pause(); return true; }
+    const dk = document.querySelector('.dk-ov');            // kit 창(의견·앱 더 보기·설치 안내)
+    if (dk) { const x = dk.querySelector('[data-dk-close]'); if (x) x.click(); else dk.remove(); return true; }
     if (!$('#breath').hidden) { closeBreath(); return true; }
     if (!$('#player').hidden) { closePlayer(); return true; }
     if (S.tab !== 'home') { showTab('home'); return true; }
@@ -910,12 +895,22 @@ window.CineApp = {
   if (NATIVE) document.body.classList.add('native');
   applyLang();
   showTab('home');
-  loadHouse();
-  // 공용 부품: 의견 보내기(WhatsApp 번호는 kit 기본값)·아이폰 설치 안내. 광고 띠는 위 renderHouse 가 맡는다(띠 자리 없음)
-  if (window.DuriupKit) DuriupKit.init({
-    app: 'cine', appName: 'Cinema Ballad', lang: () => S.lang,
-    email: CONTACT, fbMount: '#dkFb', storePrefix: 'cs_dk_', iosGuide: !NATIVE
-  });
+  // 공용 kit 1.1: 서로 광고 띠·의견 보내기·아이폰 설치 안내·Mais 탭. WhatsApp 번호는 kit 기본값(앱에 넣지 않음)
+  if (window.DuriupKit) {
+    let fallback = null;
+    try { fallback = (await (await fetch('data/house-ads.json')).json()).ads; } catch {}
+    DuriupKit.init({
+      app: 'cine', appName: 'Cinema Ballad', lang: () => S.lang,
+      houseUrl: 'https://sortemax.duriup.com.br/house-ads.json', houseFallback: fallback,
+      email: CONTACT, stripMount: '#dkStrip', storePrefix: 'cs_dk_', iosGuide: !NATIVE
+    });
+    DuriupKit.mountMais({
+      mount: '#dkMais', shareUrl: SHARE_URL, shareQr: 'icons/qr-cine.svg', shareTitle: 'Cinema Ballad',
+      shareText: (l) => (SHARE_TEXT[l] || SHARE_TEXT.en) + ' ' + SHARE_URL,
+      settings: MAIS_SETTINGS, version: APP_VERSION, toast: (m, long) => toast(m, false)
+    });
+    renderHouse(S.tab);
+  }
   checkWake();
   if (S.alarm.on) saveAlarm();          // 앱을 새로 깔았어도 알람을 다시 맞춘다
   if (!NATIVE && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

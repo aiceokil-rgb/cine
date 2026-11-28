@@ -393,3 +393,6 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border: 0; bord
 :root { --surf2: #17130f; --bd: rgba(243, 236, 224, .14); --bd2: rgba(243, 236, 224, .26); --t1: #f3ece0; --t2: #b5a993;
   --bg2: #1f1913; --green: #d9b26a; --onAccent: #1a140c; --greenT: #d9b26a; --greenB: rgba(217, 178, 106, .18); }
 .dk-fb-wrap { margin-top: 10px; }
+/* kit 1.1 Mais 탭 색(공용 틀이 이 변수를 따름) */
+:root { --surf: rgba(255, 245, 225, .045); --surf3: rgba(255, 245, 225, .09); --t3: #8f846f; --green2: #e7c487; --sh: 0 10px 30px rgba(0, 0, 0, .35); }
+#dkMais { margin-bottom: 14px; }
