@@ -1,0 +1,50 @@
+// 고칠 때마다 SHELL 이름의 숫자를 하나 올린다(안 올리면 설치한 사람에게 새 버전이 안 보임)
+const SHELL = 'cine-shell-v9';
+const AUDIO = 'cine-audio-v1';
+const FILES = ['./', 'index.html', 'style.css', 'i18n.js', 'ambient.js', 'app.js', 'manifest.json', 'data/tracks.json', 'icons/icon-192.png', 'kit/duriup-kit.js', 'data/house-ads.json'];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((ks) => Promise.all(
+    ks.filter((k) => k.startsWith('cine-shell-') && k !== SHELL).map((k) => caches.delete(k))
+  )).then(() => self.clients.claim()));
+});
+
+// 받아 둔 곡은 부분 요청(Range)도 캐시에서 잘라 준다 — 오디오 재생·되감기에 필요
+async function fromAudioCache(req) {
+  const c = await caches.open(AUDIO);
+  const url = new URL(req.url);
+  const hit = await c.match(url.pathname.replace(/^.*?\/audio\//, 'audio/')) || await c.match(req.url);
+  if (!hit) return fetch(req);
+  const range = req.headers.get('range');
+  if (!range) return hit;
+  const buf = await hit.arrayBuffer();
+  const m = /bytes=(\d*)-(\d*)/.exec(range);
+  const start = m && m[1] ? +m[1] : 0;
+  const end = m && m[2] ? Math.min(+m[2], buf.byteLength - 1) : buf.byteLength - 1;
+  return new Response(buf.slice(start, end + 1), {
+    status: 206,
+    headers: {
+      'Content-Type': hit.headers.get('Content-Type') || 'audio/mp4',
+      'Content-Range': `bytes ${start}-${end}/${buf.byteLength}`,
+      'Content-Length': String(end - start + 1),
+      'Accept-Ranges': 'bytes'
+    }
+  });
+}
+
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url), path = url.pathname;
+  // 곡은 공개 웹판에서는 다른 주소(duriup.com.br/media/cine/audio/)에 있다 — 받아 둔 곡은 거기서도 캐시로
+  if (path.includes('/audio/')) return e.respondWith(fromAudioCache(req));
+  if (url.origin !== location.origin) return;
+  // 화면 파일: 네트워크 먼저, 끊기면 캐시
+  e.respondWith(fetch(req).then((r) => {
+    if (r.ok && !path.includes('/img/')) { const cp = r.clone(); caches.open(SHELL).then((c) => c.put(req, cp)); }
+    return r;
+  }).catch(() => caches.match(req).then((r) => r || caches.match('index.html'))));
+});

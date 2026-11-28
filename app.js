@@ -1,0 +1,922 @@
+// Cinema Ballad — 모드를 고르면 곡이 겹쳐 넘어가며 끊김 없이 이어진다
+// 화면: 홈 · 음악 · 소리 · 수면(알람·기록) + 재생 화면 + 호흡
+const MODES = ['focus', 'relax', 'sleep', 'memory'];
+const XFADE = 8;                       // 곡 사이 겹침(초)
+const MODE_VOL = { focus: 0.85, relax: 0.8, sleep: 0.6, memory: 0.85 };
+const TIMER_OPTS = [0, 15, 30, 45, 60, 90];
+const SLEEP_TIMER_OPTS = [15, 30, 45, 60, 90, 0];
+const FADE_OPTS = [30, 60, 180, 300];
+const AUDIO_CACHE = 'cine-audio-v1';
+const MEDIA = 'https://duriup.com.br/media/cine/';   // 웹판 곡(audio/)·영상(video/) 자리 — Hostinger, CORS 허용(.htaccess)
+const NATIVE = window.CineNative || null;   // 안드로이드 앱 안: 곡이 앱 안에 있고, 알림창 버튼·알람은 앱이 맡는다
+
+// 미리 만든 믹스(이름은 i18n 키)
+const PRESETS = [
+  { key: 'mixRainyNight', layers: { rain: 60, fire: 20, night: 15 } },
+  { key: 'mixSeaside', layers: { waves: 65, wind: 25 } },
+  { key: 'mixFireside', layers: { fire: 60, rain: 30 } },
+  { key: 'mixDeepSleep', layers: { noise: 50, delta: 40, heart: 20 } },
+  { key: 'mixFocus', layers: { pink: 40, alpha: 40, stream: 25 } }
+];
+// 호흡: [동작, 초]
+const PATTERNS = {
+  calm: [['inhale', 4], ['exhale', 6]],
+  box: [['inhale', 4], ['hold', 4], ['exhale', 4], ['hold', 4]],
+  sleep: [['inhale', 4], ['hold', 7], ['exhale', 8]]
+};
+const PAT_KEY = { calm: 'patCalm', box: 'patBox', sleep: 'patSleep' };
+
+// 소리 그림(선 그림, 24칸)
+const ICONS = {
+  rain: '<path d="M7 15a4 4 0 0 1 .4-8 5 5 0 0 1 9.6 1.5A3.3 3.3 0 0 1 17 15z"/><path d="M8 18l-1 2.5M12 18l-1 2.5M16 18l-1 2.5"/>',
+  wind: '<path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>',
+  night: '<path d="M16 4a7 7 0 1 0 4.5 11.5A6 6 0 0 1 16 4z"/><path d="M5 4v3M3.5 5.5h3M8 10v2M7 11h2"/>',
+  fire: '<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2.5 1.2-3.8 2.4-5 0 2 .9 3.3 2.1 3.3C11.5 8 11 5.5 12 3z"/><path d="M5 21h14"/>',
+  waves: '<path d="M2 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 14c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 19c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>',
+  stream: '<path d="M5 3c4 2.5-2 6 2 9s-2 6.5 2 9M12 3c4 2.5-2 6 2 9s-2 6.5 2 9"/><circle cx="19" cy="7" r="1"/><circle cx="18" cy="16" r="1"/>',
+  drips: '<path d="M12 3c2.8 4.4 5.5 7.3 5.5 10.5a5.5 5.5 0 0 1-11 0C6.5 10.3 9.2 7.4 12 3z"/><path d="M9.5 14a2.5 2.5 0 0 0 2.5 2.5"/>',
+  white: '<path d="M3 12h1M6 8v8M9 4v16M12 9v6M15 6v12M18 10v4M21 12h0"/>',
+  pink: '<path d="M2 12c1.5-5 3-5 4.5 0s3 5 4.5 0 3-5 4.5 0 3 5 4.5 0"/>',
+  noise: '<path d="M2 12c2.5-7 5-7 7.5 0s5 7 7.5 0 3.5-5 5-3"/><path d="M2 19h20" opacity=".5"/>',
+  fan: '<circle cx="12" cy="12" r="1.6"/><path d="M12 10.4C11 6 13 3 15.6 4c2 .9.4 5-3.6 6.4M13.6 12.4c4.4 1 6.6 3.4 5.6 5.8-.9 2-5 .3-5.6-5.8M10.5 12.6C6.4 14 3.6 12.6 4 10c.3-2.2 4.6-1.6 6.5 2.6"/>',
+  heart: '<path d="M3 12h4l2-4.5 3 9 2.2-4.5H21"/>',
+  delta: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><text x="12" y="19" font-size="7" text-anchor="middle" stroke="none" fill="currentColor">δ</text>',
+  theta: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><text x="12" y="19" font-size="7" text-anchor="middle" stroke="none" fill="currentColor">θ</text>',
+  alpha: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><text x="12" y="19" font-size="7" text-anchor="middle" stroke="none" fill="currentColor">α</text>'
+};
+const svg = (inner, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24">${inner}</svg>`;
+const HEART = '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>';
+const MOON = '<path d="M20 15A8 8 0 1 1 9 4a6.5 6.5 0 0 0 11 11z"/>';
+
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => document.querySelectorAll(s);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('cs.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('cs.' + k, JSON.stringify(v)); } catch {} }
+};
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const S = {
+  lang: store.get('lang', null) || detectLang(),
+  data: null, trackMode: {}, mode: null, pool: null, poolLabel: null, queue: [], hist: [], cur: null,
+  playing: false, ambOnly: false,
+  timerMin: 0, timerEnd: 0, fading: false,
+  layers: store.get('layers', {}), musicVol: store.get('musicVol', 80),
+  favs: store.get('favs', []), mixes: store.get('mixes', []),
+  tab: 'home', musicCat: 'all', soundCat: 'all',
+  sleep: store.get('sleep', { log: [], open: null }),
+  sleepTimer: store.get('sleepTimer', 30),
+  alarm: store.get('alarm', { on: false, h: 7, m: 0, src: null, fade: 60, snooze: true })
+};
+
+function detectLang() {
+  const l = (navigator.language || 'pt').slice(0, 2).toLowerCase();
+  return LANG[l] ? l : 'pt';
+}
+const t = (k, v) => {
+  let s = (LANG[S.lang] && LANG[S.lang][k]) || LANG.en[k] || k;
+  if (v) for (const [a, b] of Object.entries(v)) s = s.replace('{' + a + '}', b);
+  return s;
+};
+const locale = () => ({ pt: 'pt-BR', en: 'en-US', es: 'es', ko: 'ko-KR' }[S.lang]);
+const clock = (ts) => new Date(ts).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
+const clockMin = (m) => { const d = new Date(); d.setHours(0, (Math.round(m) % 1440 + 1440) % 1440, 0, 0); return clock(d); };
+const dur = (min) => {
+  const h = Math.floor(min / 60), m = Math.round(min % 60);
+  return S.lang === 'ko' ? `${h}시간 ${m}분` : `${h}h ${m}min`;
+};
+const secLabel = (s) => (s < 60 ? s + t('sec') : s / 60 + ' ' + t('min'));
+
+// ---------- 화면 문구 ----------
+function applyLang() {
+  document.documentElement.lang = locale();
+  $$('[data-i18n]').forEach((el) => (el.textContent = t(el.dataset.i18n)));
+  $$('[data-i18n-label]').forEach((el) => el.setAttribute('aria-label', t(el.dataset.i18nLabel)));
+  $('#langBtn').textContent = S.lang.toUpperCase();
+  $('#greet').textContent = t(partOfDay());
+  renderAll();
+  renderTimerOpts();
+  if (S.mode) $('#modeName').textContent = S.poolLabel || t(S.mode);
+  updateTimerLabel();
+}
+function renderAll() {
+  renderHome(); renderMusic(); renderSounds(); renderSleep(); renderPlayerLayers(); renderMini();
+}
+
+function partOfDay() {
+  const h = new Date().getHours();
+  return h < 5 ? 'night' : h < 12 ? 'morning' : h < 18 ? 'afternoon' : h < 22 ? 'evening' : 'night';
+}
+function recommendedMode() {
+  const h = new Date().getHours();
+  return h >= 5 && h < 12 ? 'focus' : h < 17 && h >= 12 ? 'relax' : h >= 17 && h < 21 ? 'memory' : 'sleep';
+}
+
+// ---------- 탭 ----------
+function showTab(name) {
+  S.tab = name;
+  $$('.tab').forEach((el) => (el.hidden = el.id !== 'tab-' + name));
+  $$('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
+  window.scrollTo(0, 0);
+  ({ home: renderHome, music: renderMusic, sounds: renderSounds, sleep: renderSleep, info: renderInfo })[name]();
+  renderHouse(name);
+}
+
+// ---------- 자체 광고: 우리 다른 앱·채널 알리기 (공용 자체광고.json 하나만 읽는다) ----------
+// 서버본을 먼저 받고, 못 받으면 앱에 넣은 사본(data/house-ads.json). 자기 앱·이 채널과 live:false 는 뺀다.
+const HOUSE_URL = 'https://sortemax.duriup.com.br/house-ads.json';
+const HOUSE_SELF = ['cine', 'yt-cine'];
+const H = { ads: [], turn: 0 };
+async function loadHouse() {
+  for (const u of [HOUSE_URL, 'data/house-ads.json']) {
+    try {
+      const j = await (await fetch(u, { cache: 'no-cache' })).json();
+      const ads = (j.ads || []).filter((a) => a.live && !HOUSE_SELF.includes(a.id) && a.url);
+      if (ads.length) { H.ads = ads; H.turn = Math.floor(Math.random() * ads.length); break; }
+    } catch {}
+  }
+  $('#moreCard').hidden = !H.ads.length;
+  if (S.tab) renderHouse(S.tab);
+  if (!$('#moreSheet').hidden) openMore();
+}
+const houseLine = (a) => (a.line && (a.line[S.lang] || a.line.en || a.line.pt)) || '';
+const houseItem = (a, cls) => `<a class="${cls}" href="${esc(a.url)}" target="_blank" rel="noopener">
+  <img src="${esc(a.icon || '')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+  <span class="h-txt"><b>${esc(a.name)}</b><small>${esc(houseLine(a))}</small></span><i>›</i></a>`;
+// 탭을 열 때마다 그 탭 아래 띠에 다음 앱 하나(돌아가며)
+function renderHouse(name, same) {
+  const box = $(`#tab-${name} [data-house]`);
+  if (!box) return;
+  const n = H.ads.length;
+  if (!n) { box.innerHTML = ''; return; }
+  const i = same ? H.turn - 1 : H.turn++;     // same: 언어만 바뀜 → 같은 앱을 새 언어로
+  const a = H.ads[((i % n) + n) % n];
+  box.innerHTML = houseItem(a, 'house-band');
+}
+function openMore() {
+  $('#moreList').innerHTML = H.ads.map((a) => houseItem(a, 'more-item')).join('');
+  $('#moreSheet').hidden = false;
+}
+
+// ---------- 정보: 채널·사용법·문의 ----------
+const CONTACT = 'contato@duriup.com.br';
+function renderInfo() {
+  $('#howList').innerHTML = [1, 2, 3, 4, 5].map((i) => `<li>${esc(t('how' + i))}</li>`).join('');
+  $('#mailAddr').textContent = t('sendMail') + ' · ' + CONTACT;
+  $('#mailLink').href = `mailto:${CONTACT}?subject=${encodeURIComponent('Cinema Ballad app')}`;
+  if (S.data && S.data.channel) $('#subLink').href = S.data.channel + '?sub_confirmation=1';
+  $('#appVer').textContent = S.data && S.data.version ? S.data.version.slice(0, 8) : '';
+}
+
+// ---------- 홈 ----------
+function renderHome() {
+  if (!S.data) return;
+  const rec = recommendedMode();
+  const order = [rec, ...MODES.filter((m) => m !== rec)];
+  $('#modes').innerHTML = order.map((m) => {
+    const img = S.data.modes[m] && S.data.modes[m].img;
+    return `<button class="mode ${m === rec ? 'rec' : ''}" data-mode="${m}">
+      <span class="mode-bg" style="${img ? `background-image:url('${img}')` : ''}"></span>
+      <span class="mode-txt">
+        ${m === rec ? `<em>${t('recommended')}</em>` : ''}
+        <strong>${t(m)}</strong><small>${t(m + 'Sub')}</small>
+      </span></button>`;
+  }).join('');
+
+  const a = S.alarm;
+  $('#quick').innerHTML = `
+    <button class="tile" data-go="breath">${svg('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/>')}<b>${t('breath')}</b><small>${t('breathSub')}</small></button>
+    <button class="tile" data-go="alarm">${svg('<circle cx="12" cy="13" r="7"/><path d="M12 9v4l2.5 2M5 4L3 6M19 4l2 2"/>')}<b>${t('alarm')}</b><small>${a.on ? clockMin(a.h * 60 + a.m) : t('alarmOff')}</small></button>
+    <button class="tile" data-go="mixes">${svg(ICONS.rain)}<b>${t('mixes')}</b><small>${PRESETS.length + S.mixes.length}</small></button>`;
+
+  $('#picks').innerHTML = todayPicks().map((id) => {
+    const tr = S.data.tracks[id];
+    return `<div class="pick" data-play="${id}" data-list="picks">
+      <span class="pick-img" style="${tr.img ? `background-image:url('${tr.img}')` : ''}"></span>
+      <b>${esc(tr.title)}</b><small>${t(S.trackMode[id])}</small></div>`;
+  }).join('');
+  renderMorning();
+}
+
+// 날짜마다 같은 8곡(하루 동안 바뀌지 않게)
+function todayPicks() {
+  const ids = Object.keys(S.data.tracks);
+  let seed = +new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+  for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+  return ids.slice(0, 8);
+}
+
+// ---------- 음악 탭 ----------
+function listFor(key) {
+  if (!S.data) return [];
+  if (key === 'all') return MODES.flatMap((m) => S.data.modes[m].tracks);
+  if (key === 'liked') return S.favs.filter((id) => S.data.tracks[id]);
+  if (key === 'picks') return todayPicks();
+  return (S.data.modes[key] && S.data.modes[key].tracks) || [];
+}
+function listLabel(key) { return key === 'all' ? t('musicTitle') : key === 'picks' ? t('todayPicks') : t(key); }
+
+function renderMusic() {
+  if (!S.data) return;
+  const cats = ['all', 'liked', ...MODES];
+  $('#musicCats').innerHTML = cats.map((c) =>
+    `<button class="chip ${c === S.musicCat ? 'on' : ''}" data-mcat="${c}">${c === 'liked' ? '♥ ' : ''}${t(c)}</button>`).join('');
+  const ids = listFor(S.musicCat);
+  $('#musicCount').textContent = t('tracks', { n: ids.length });
+  $('#trackList').innerHTML = ids.length ? ids.map((id) => trackRow(id, S.musicCat)).join('')
+    : `<p class="hint">${t('noLiked')}</p>`;
+}
+function trackRow(id, listKey) {
+  const tr = S.data.tracks[id], fav = S.favs.includes(id), cur = S.cur && S.cur.id === id;
+  return `<div class="row ${cur ? 'cur' : ''}" data-play="${id}" data-list="${listKey}">
+    <span class="thumb" style="${tr.img ? `background-image:url('${tr.img}')` : ''}"></span>
+    <span class="row-txt"><b>${esc(tr.title)}</b><small>${esc(tr.album)} · ${t(S.trackMode[id])}</small></span>
+    <button class="heart ${fav ? 'on' : ''}" data-fav="${id}" aria-label="${t('like')}">${svg(HEART)}</button></div>`;
+}
+function toggleFav(id) {
+  const i = S.favs.indexOf(id);
+  if (i >= 0) S.favs.splice(i, 1); else S.favs.unshift(id);
+  store.set('favs', S.favs);
+  renderMusic(); updateFavBtn();
+}
+function updateFavBtn() { $('#favBtn').classList.toggle('on', !!(S.cur && S.favs.includes(S.cur.id))); }
+
+// ---------- 소리 탭 ----------
+const anyLayer = () => Ambient.names.some((n) => (S.layers[n] || 0) > 0);
+const activeNames = () => Ambient.names.filter((n) => (S.layers[n] || 0) > 0);
+
+function renderSounds() {
+  const cats = ['all', 'mixes', ...Ambient.cats];
+  $('#soundCats').innerHTML = cats.map((c) =>
+    `<button class="chip ${c === S.soundCat ? 'on' : ''}" data-scat="${c}">${t(c === 'noise' ? 'noiseCat' : c)}</button>`).join('');
+  const mixes = S.soundCat === 'mixes';
+  $('#soundGrid').hidden = mixes;
+  $('#mixList').hidden = !mixes;
+  $('#brainHint').hidden = S.soundCat !== 'brain';
+  if (mixes) renderMixes();
+  else $('#soundGrid').innerHTML = Ambient.sounds.filter((s) => S.soundCat === 'all' || s.cat === S.soundCat).map((s) => {
+    const on = (S.layers[s.id] || 0) > 0;
+    return `<button class="plaque ${on ? 'on' : ''}" data-snd="${s.id}">
+      <span class="pl-ic">${svg(ICONS[s.id])}</span><span class="pl-name">${t(s.id)}</span>
+      ${s.cat === 'brain' ? `<small>${t(s.id + 'Sub')}</small>` : ''}</button>`;
+  }).join('');
+  renderActivePanel();
+}
+function renderMixes() {
+  const card = (name, layers, attr, del) => `<div class="mix" ${attr}>
+      <span class="mix-ics">${Object.keys(layers).filter((k) => ICONS[k]).map((k) => svg(ICONS[k])).join('')}</span>
+      <b>${esc(name)}</b>${del}</div>`;
+  $('#mixList').innerHTML =
+    S.mixes.map((m, i) => card(m.name, m.layers, `data-mix="u${i}"`, `<button class="x" data-delmix="${i}" aria-label="${t('delete')}">×</button>`)).join('') +
+    PRESETS.map((p, i) => card(t(p.key), p.layers, `data-mix="p${i}"`, '')).join('');
+}
+function sliderRows(names) {
+  return names.map((n) => `<label class="slider"><span>${t(n)}</span>
+    <input type="range" min="0" max="100" value="${S.layers[n] || 0}" data-layer="${n}"></label>`).join('');
+}
+function renderActivePanel() {
+  const names = activeNames();
+  $('#activePanel').innerHTML = names.length ? `
+    <p class="mixer-title">${t('activeSounds')}</p>
+    <div class="layers">${sliderRows(names)}</div>
+    <div class="sheet-row end"><button class="chip" id="clearSounds">${t('clearAll')}</button><button class="chip on" id="saveMixBtn">${t('saveMix')}</button></div>`
+    : `<p class="hint">${t('noActive')}</p>`;
+}
+function toggleSound(n) {
+  S.layers[n] = (S.layers[n] || 0) > 0 ? 0 : 55;
+  layersChanged();
+}
+function applyMix(layers) {
+  Ambient.names.forEach((n) => (S.layers[n] = layers[n] || 0));
+  layersChanged();
+}
+// 소리를 켜고 끌 때: 음악이 멈춰 있으면 소리만 튼다
+function layersChanged() {
+  store.set('layers', S.layers);
+  if (anyLayer()) {
+    if (!S.playing) S.ambOnly = true;
+    Ambient.resume(); Ambient.fadeTo(1, 0.6);
+  } else if (!S.playing) S.ambOnly = false;
+  applyLayers();
+  renderSounds(); renderPlayerLayers();
+  setPlayingUI();
+}
+function applyLayers() { Ambient.names.forEach((n) => Ambient.set(n, (S.layers[n] || 0) / 100)); }
+
+// ---------- 재생 엔진 (오디오 두 개를 번갈아 쓴다) ----------
+const decks = [new Audio(), new Audio()];
+decks.forEach((a) => { a.preload = 'auto'; a.crossOrigin = 'anonymous'; });
+let active = 0;
+const fades = new Map();             // audio -> interval
+const isActive = () => S.playing || S.ambOnly;
+
+function targetVol() { return (S.musicVol / 100) * (MODE_VOL[S.mode] || 0.8); }
+
+function fade(a, to, sec, done) {
+  clearInterval(fades.get(a));
+  const from = a.volume, steps = Math.max(1, Math.round(sec * 10));
+  let i = 0;
+  fades.set(a, setInterval(() => {
+    i++;
+    a.volume = Math.min(1, Math.max(0, from + (to - from) * (i / steps)));
+    if (i >= steps) { clearInterval(fades.get(a)); fades.delete(a); done && done(); }
+  }, 100));
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function nextTrack() {
+  if (!S.queue.length) {
+    S.queue = shuffle(S.pool || S.data.modes[S.mode].tracks);
+    if (S.cur && S.queue[0] === S.cur.id && S.queue.length > 1) S.queue.push(S.queue.shift());
+  }
+  return S.data.tracks[S.queue.shift()];
+}
+
+function playTrack(tr, cross, back) {
+  if (S.cur && !back && S.cur.id !== tr.id) { S.hist.push(S.cur.id); if (S.hist.length > 50) S.hist.shift(); }
+  const prev = decks[active];
+  active = 1 - active;
+  const a = decks[active];
+  a.src = tr.src;
+  a.currentTime = 0;
+  a.volume = 0;
+  S.cur = tr;
+  a.play().catch(() => {});
+  fade(a, targetVol(), cross ? XFADE : 1.5);
+  if (!prev.paused) fade(prev, 0, cross ? XFADE : 1, () => prev.pause());
+  showTrack(tr);
+}
+
+function onTick() {
+  const a = decks[active];
+  if (S.playing && !S.fading && a.duration && a.currentTime > a.duration - XFADE) {
+    S.fading = true;
+    playTrack(nextTrack(), true);
+    setTimeout(() => (S.fading = false), (XFADE + 1) * 1000);
+  }
+  if (S.timerEnd) {
+    const left = S.timerEnd - Date.now();
+    if (left <= 60000 && left > 0 && !S.timerFading) {
+      S.timerFading = true;
+      fade(decks[active], 0, left / 1000);
+      Ambient.fadeTo(0, left / 1000);
+    }
+    if (left <= 0) { stopAll(); toast(t('timerEnd')); S.timerMin = 0; S.timerEnd = 0; updateTimerLabel(); renderTimerOpts(); }
+    else updateTimerLabel();
+  }
+}
+setInterval(onTick, 500);
+decks.forEach((a) => a.addEventListener('ended', () => { if (a === decks[active] && S.playing && !S.fading) playTrack(nextTrack(), false); }));
+decks.forEach((a) => a.addEventListener('error', () => {
+  if (a !== decks[active] || !S.playing) return;
+  if (!navigator.onLine) toast(t('offline'));
+  setTimeout(() => S.playing && playTrack(nextTrack(), false), 1500);
+}));
+
+function start() {
+  S.timerFading = false;
+  Ambient.resume();
+  Ambient.fadeTo(1, 1);
+  applyLayers();
+  if (S.mode) {
+    S.playing = true;
+    const a = decks[active];
+    if (S.cur && a.src && a.currentTime > 0) { a.play().catch(() => {}); fade(a, targetVol(), 1.5); }
+    else playTrack(nextTrack(), false);
+  } else S.ambOnly = anyLayer();
+  setPlayingUI();
+}
+function stopAll() {
+  S.playing = false;
+  S.ambOnly = false;
+  decks.forEach((a) => fade(a, 0, 1, () => a.pause()));
+  Ambient.fadeTo(0, 1);
+  setTimeout(() => !isActive() && Ambient.suspend(), 1200);
+  setPlayingUI();
+}
+const togglePlay = () => (isActive() ? stopAll() : start());
+
+// 이전: 바로 전에 들은 곡(없으면 지금 곡을 처음부터)
+function prevTrack() {
+  if (!S.mode || !S.cur) return;
+  let tr = S.cur;
+  if (S.hist.length) {
+    S.queue.unshift(S.cur.id);
+    tr = S.data.tracks[S.hist.pop()];
+  }
+  const wasOff = !S.playing;
+  S.playing = true; S.ambOnly = false;
+  playTrack(tr, false, true);
+  if (wasOff) { S.timerFading = false; Ambient.resume(); Ambient.fadeTo(1, 1); applyLayers(); setPlayingUI(); }
+}
+
+// ---------- 재생 화면 ----------
+function openMode(m, keepTimer) {
+  const switching = S.mode !== m || S.pool;
+  S.mode = m; S.pool = null; S.poolLabel = null;
+  store.set('lastMode', m);
+  $('#modeName').textContent = t(m);
+  if (m === 'sleep' && !S.timerMin && !keepTimer) setTimer(30);
+  if (switching) { S.queue = []; S.hist = []; S.cur = null; decks.forEach((a) => a.pause()); }
+  if (switching || !S.playing) start();
+  openPlayer();
+}
+function playFrom(id, listKey) {
+  const tr = S.data.tracks[id], list = listFor(listKey);
+  S.mode = S.trackMode[id] || 'relax';
+  S.pool = list.length ? list : null;
+  S.poolLabel = listLabel(listKey);
+  S.queue = shuffle(list.filter((x) => x !== id));
+  S.hist = [];
+  $('#modeName').textContent = S.poolLabel;
+  S.playing = true; S.ambOnly = false; S.timerFading = false;
+  Ambient.resume(); Ambient.fadeTo(1, 1); applyLayers();
+  playTrack(tr, false);
+  setPlayingUI();
+  openPlayer();
+}
+function openPlayer() {
+  $('#player').hidden = false;
+  playVid();
+  document.body.classList.add('in-player');
+  renderPlayerLayers();
+  renderMini();
+  updateDlBtn();
+}
+function closePlayer() {
+  $('#player').hidden = true;
+  $('#screenVid').pause();
+  document.body.classList.remove('in-player');
+  renderMini();
+  if (S.tab === 'music') renderMusic();
+}
+
+function showTrack(tr) {
+  $('#trackTitle').textContent = tr.title;
+  $('#trackAlbum').textContent = tr.album;
+  const sc = $('#scene'), scr = $('#screen'), vid = $('#screenVid');
+  sc.classList.remove('show'); scr.classList.remove('show'); vid.classList.remove('on');
+  setTimeout(() => {
+    const bg = tr.img ? `url('${tr.img}')` : '';
+    sc.style.backgroundImage = bg; sc.classList.add('show');
+    $('#screenImg').style.backgroundImage = bg;
+    if (tr.video) { vid.src = tr.video; playVid(); } else { vid.removeAttribute('src'); vid.load(); }
+    scr.classList.add('show');
+  }, 400);
+  const mv = $('#mvLink');
+  if (tr.yt) { mv.href = tr.yt; mv.hidden = false; } else mv.hidden = true;
+  updateFavBtn();
+  renderMini();
+  if (NATIVE) NATIVE.track(tr.title, 'Cinema Ballad · ' + (S.poolLabel || t(S.mode)), tr.img || '');
+  else if ('mediaSession' in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: tr.title, artist: 'Cinema Ballad · ' + (S.poolLabel || t(S.mode)), album: tr.album,
+      artwork: tr.img ? [{ src: new URL(tr.img, location.href).href, sizes: '720x720', type: 'image/webp' }] : []
+    });
+  }
+}
+
+// 곡 장면 영상은 재생 화면이 보일 때만 돈다(배터리)
+function playVid() {
+  const vid = $('#screenVid');
+  if (vid.getAttribute('src') && !$('#player').hidden && !document.hidden) vid.play().catch(() => {});
+}
+$('#screenVid').addEventListener('playing', (e) => e.target.classList.add('on'));
+
+function setPlayingUI() {
+  document.body.classList.toggle('playing', isActive());
+  if (NATIVE) {
+    if (S.ambOnly && !S.playing) NATIVE.track(t('layers'), activeNames().map((n) => t(n)).join(' · '), '');
+    NATIVE.state(isActive());
+  }
+  if ('mediaSession' in navigator) navigator.mediaSession.playbackState = isActive() ? 'playing' : 'paused';
+  renderMini();
+}
+
+if ('mediaSession' in navigator) {
+  navigator.mediaSession.setActionHandler('play', () => start());
+  navigator.mediaSession.setActionHandler('pause', () => stopAll());
+  navigator.mediaSession.setActionHandler('nexttrack', () => S.mode && playTrack(nextTrack(), false));
+  navigator.mediaSession.setActionHandler('previoustrack', () => prevTrack());
+}
+
+function renderPlayerLayers() { $('#layers').innerHTML = sliderRows(activeNames()); }
+
+// ---------- 작은 재생 막대 ----------
+function renderMini() {
+  const show = !!(S.mode || anyLayer()) && $('#player').hidden && $('#breath').hidden;
+  $('#mini').hidden = !show;
+  document.body.classList.toggle('has-mini', show);
+  if (!show) return;
+  const music = S.cur && S.mode;
+  $('#miniTitle').textContent = music ? S.cur.title : t('soundsOnly');
+  $('#miniSub').textContent = music ? (S.poolLabel || t(S.mode)) : activeNames().map((n) => t(n)).join(' · ');
+  $('#miniImg').style.backgroundImage = music && S.cur.img ? `url('${S.cur.img}')` : '';
+}
+
+// ---------- 타이머 ----------
+function renderTimerOpts() {
+  $('#timerOpts').innerHTML = TIMER_OPTS.map((m) =>
+    `<button class="chip ${m === S.timerMin ? 'on' : ''}" data-min="${m}">${m ? m + ' ' + t('min') : t('off')}</button>`).join('');
+}
+function setTimer(m) {
+  S.timerMin = m;
+  S.timerEnd = m ? Date.now() + m * 60000 : 0;
+  S.timerFading = false;
+  updateTimerLabel();
+  renderTimerOpts();
+}
+function updateTimerLabel() {
+  if (!S.timerEnd) { $('#timerVal').textContent = ''; return; }
+  const left = Math.max(0, Math.ceil((S.timerEnd - Date.now()) / 60000));
+  $('#timerVal').textContent = left + ' ' + t('min');
+}
+
+// ---------- 수면: 잠들기·기록 ----------
+function saveSleep() { store.set('sleep', S.sleep); }
+function sleepState() {
+  const o = S.sleep.open;
+  if (!o) return null;
+  const age = Date.now() - o;
+  if (age > 16 * 3600e3) { S.sleep.open = null; saveSleep(); return null; }   // 너무 오래된 기록은 버린다
+  return age > 3 * 3600e3 && !isActive() ? 'ask' : 'sleeping';
+}
+function startSleep() {
+  S.sleep.open = Date.now(); saveSleep();
+  setTimer(S.sleepTimer);
+  openMode('sleep', true);
+  toast(t('sleepWell'));
+}
+function closeSleep(end) {
+  const s = S.sleep.open;
+  S.sleep.open = null;
+  if (s && end - s >= 20 * 60000 && end - s <= 16 * 3600e3) {
+    S.sleep.log.push({ s, e: end });
+    S.sleep.log = S.sleep.log.slice(-90);
+    toast(t('recorded'));
+  }
+  saveSleep();
+  renderHome(); renderSleep();
+}
+// 알람을 끈 시각(안드로이드가 기억해 둔 것)을 받아 기록을 닫는다
+function checkWake() {
+  if (!NATIVE || !NATIVE.takeWake) return;
+  const w = +NATIVE.takeWake();
+  if (w > 0 && S.sleep.open) {
+    closeSleep(w);
+    setTimer(0); closeBreath(); closePlayer(); showTab('sleep');   // 알람을 끄고 들어오면 지난밤 기록을 보여 준다
+  }
+}
+
+function renderMorning() {
+  $('#morningCard').innerHTML = sleepState() === 'ask' ? `<div class="card ask">
+      <p>${t('morningAsk')}</p>
+      <div class="sheet-row end"><button class="chip" id="askNo">${t('no')}</button><button class="chip on" id="askYes">${t('yes')}</button></div></div>` : '';
+}
+
+function renderSleep() {
+  const st = sleepState(), a = S.alarm;
+  const alarmLine = a.on ? t('alarmAt', { t: clockMin(a.h * 60 + a.m) }) : t('alarmOff');
+  $('#sleepNow').innerHTML = st ? `
+      <p class="big-moon">${svg(MOON)}</p>
+      <p class="sleep-since">${t('sleepingSince', { t: clock(S.sleep.open) })}</p>
+      <p class="muted">${alarmLine}</p>
+      <button class="btn-gold" id="wokeBtn">${t('wokeUp')}</button>`
+    : `<button class="btn-gold" id="startSleepBtn">${svg(MOON)} ${t('startSleep')}</button>
+      <p class="label">${t('sleepTimer')}</p>
+      <div class="sheet-row">${SLEEP_TIMER_OPTS.map((m) => `<button class="chip ${m === S.sleepTimer ? 'on' : ''}" data-stimer="${m}">${m ? m + ' ' + t('min') : t('off')}</button>`).join('')}</div>
+      <p class="muted small">${alarmLine}${anyLayer() ? ' · ' + activeNames().map((n) => t(n)).join(' · ') : ''}</p>`;
+  renderAlarm();
+  renderStats();
+}
+
+function renderAlarm() {
+  const a = S.alarm;
+  if (!a.src && S.data && S.data.modes.relax) a.src = S.data.modes.relax.tracks[0];
+  const tr = S.data && S.data.tracks[a.src];
+  const info = NATIVE && NATIVE.alarmInfo ? JSON.parse(NATIVE.alarmInfo()) : null;
+  const hh = String(a.h).padStart(2, '0'), mm = String(a.m).padStart(2, '0');
+  $('#alarmCard').innerHTML = `
+    <div class="row-between"><p class="card-title">${t('alarm')}</p>
+      <label class="switch"><input type="checkbox" id="alarmOn" ${a.on ? 'checked' : ''} ${NATIVE ? '' : 'disabled'}><span></span></label></div>
+    <input type="time" id="alarmTime" class="time-in" value="${hh}:${mm}" ${NATIVE ? '' : 'disabled'}>
+    ${a.on && info && !info.exact ? `<div class="warn"><span>${t('exactNeed')}</span><button class="chip on" id="exactBtn">${t('allow')}</button></div>` : ''}
+    ${a.on && info && info.full === false ? `<div class="warn"><span>${t('fullNeed')}</span><button class="chip on" id="fullBtn">${t('allow')}</button></div>` : ''}
+    <button class="set-row" id="alarmSoundBtn"><span>${t('alarmSound')}</span><span class="muted">${tr ? esc(tr.title) : ''} ›</span></button>
+    <div class="set-row"><span>${t('fadeIn')}</span><span class="chips-sm">${FADE_OPTS.map((s) => `<button class="chip ${s === a.fade ? 'on' : ''}" data-fade="${s}">${secLabel(s)}</button>`).join('')}</span></div>
+    <label class="set-row"><span>${t('snooze')}</span><span class="switch"><input type="checkbox" id="snoozeOn" ${a.snooze ? 'checked' : ''}><span></span></span></label>
+    ${NATIVE ? '' : `<p class="hint">${t('alarmWebOnly')}</p>`}`;
+}
+function saveAlarm() {
+  store.set('alarm', S.alarm);
+  const a = S.alarm, tr = S.data && S.data.tracks[a.src];
+  if (NATIVE && NATIVE.setAlarm) NATIVE.setAlarm(JSON.stringify({
+    on: a.on, h: a.h, m: a.m, fade: a.fade, snooze: a.snooze,
+    src: tr ? tr.src : '', img: tr ? tr.img : '', title: tr ? tr.title : 'Cinema Ballad', label: t('alarm'),
+    stopLabel: t('alarmStop'), snoozeLabel: t('snoozeBtn'), tapHint: t('tapToStop')
+  }));
+  renderHome();
+  if (S.tab === 'sleep') renderSleep(); else renderAlarm();
+}
+
+// 알람 소리 고르기(미리 듣기)
+const pv = new Audio();
+function renderAlarmSounds() {
+  $('#alarmSounds').innerHTML = MODES.flatMap((m) => S.data.modes[m].tracks).map((id) => {
+    const tr = S.data.tracks[id];
+    return `<div class="row ${id === S.alarm.src ? 'cur' : ''}" data-asnd="${id}">
+      <span class="thumb" style="${tr.img ? `background-image:url('${tr.img}')` : ''}"><button class="pv" data-pv="${id}" aria-label="${t('play')}">${svg('<path d="M8 5l11 7-11 7z"/>')}</button></span>
+      <span class="row-txt"><b>${esc(tr.title)}</b><small>${t(S.trackMode[id])}</small></span>
+      <span class="radio ${id === S.alarm.src ? 'on' : ''}"></span></div>`;
+  }).join('');
+}
+function preview(id) {
+  if (pv.dataset.id === id && !pv.paused) { pv.pause(); return; }
+  pv.src = S.data.tracks[id].src; pv.dataset.id = id; pv.volume = 0.7; pv.currentTime = 0;
+  pv.play().catch(() => {});
+  setTimeout(() => pv.dataset.id === id && pv.pause(), 20000);
+}
+
+function renderStats() {
+  const log = S.sleep.log, last = log[log.length - 1];
+  let html = `<p class="card-title">${t('lastNight')}</p>`;
+  if (last) {
+    const m = (last.e - last.s) / 60000;
+    html += `<div class="arc">
+      <svg viewBox="0 0 300 160"><defs><linearGradient id="ag" x1="0" x2="1"><stop offset="0" stop-color="#7d6a9e"/><stop offset="1" stop-color="#d9b26a"/></linearGradient></defs>
+        <path d="M30 150 A120 120 0 0 1 270 150" fill="none" stroke="url(#ag)" stroke-width="14" stroke-linecap="round"/></svg>
+      <div class="arc-mid"><b>${dur(m)}</b></div>
+      <span class="arc-l">${svg(MOON)}${clock(last.s)}</span>
+      <span class="arc-r">${svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>')}${clock(last.e)}</span></div>`;
+  } else html += `<p class="hint">${t('noRecord')}</p>`;
+
+  // 지난 7일(일어난 날 기준)
+  const days = [], now = new Date();
+  for (let d = 6; d >= 0; d--) {
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() - d);
+    const mins = log.filter((r) => new Date(r.e).toDateString() === day.toDateString()).reduce((s, r) => s + (r.e - r.s) / 60000, 0);
+    days.push({ day, mins });
+  }
+  html += `<p class="card-title sp">${t('week')}</p><div class="bars">${days.map(({ day, mins }) => `
+    <div class="bar"><small>${mins ? (mins / 60).toFixed(1) : ''}</small><i style="height:${Math.min(100, mins / 6)}%"></i><span>${t('days')[day.getDay()]}</span></div>`).join('')}</div>`;
+
+  const recent = log.filter((r) => Date.now() - r.e < 7 * 864e5);
+  if (recent.length) {
+    const avg = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+    const minOfDay = (ts) => { const d = new Date(ts); return d.getHours() * 60 + d.getMinutes(); };
+    const bed = recent.map((r) => (minOfDay(r.s) - 1080 + 1440) % 1440);      // 저녁 6시부터 센 분(자정을 넘겨도 평균이 맞게)
+    const mb = avg(bed), sd = Math.sqrt(avg(bed.map((x) => (x - mb) ** 2)));
+    const reg = recent.length < 3 ? '—' : sd < 30 ? t('regGood') : sd < 60 ? t('regMid') : t('regBad');
+    html += `<div class="stats">
+      <div><small>${t('avgSleep')}</small><b>${dur(avg(recent.map((r) => (r.e - r.s) / 60000)))}</b></div>
+      <div><small>${t('avgBed')}</small><b>${clockMin(mb + 1080)}</b></div>
+      <div><small>${t('avgWake')}</small><b>${clockMin(avg(recent.map((r) => minOfDay(r.e))))}</b></div>
+      <div><small>${t('regularity')}</small><b>${reg}</b></div></div>`;
+  }
+  $('#sleepStats').innerHTML = html;
+}
+
+// ---------- 호흡 ----------
+const B = { pat: store.get('breathPat', 'calm'), min: store.get('breathMin', 3), cue: store.get('breathCue', true), timer: null, tick: null, end: 0, scale: 0.45 };
+function openBreath() {
+  $('#breath').hidden = false;
+  document.body.classList.add('in-player');
+  renderMini();
+  renderBreathSetup();
+}
+function renderBreathSetup() {
+  $('#breathSetup').hidden = false; $('#breathRun').hidden = true;
+  $('#breathSetup').innerHTML = Object.keys(PATTERNS).map((p) => `
+    <button class="pat ${p === B.pat ? 'on' : ''}" data-bpat="${p}"><b>${t(PAT_KEY[p])}</b><small>${t(PAT_KEY[p] + 'Sub')}</small></button>`).join('') + `
+    <div class="sheet-row center">${[1, 3, 5].map((m) => `<button class="chip ${m === B.min ? 'on' : ''}" data-bmin="${m}">${m} ${t('min')}</button>`).join('')}
+      <button class="chip ${B.cue ? 'on' : ''}" id="cueBtn">♪ ${t('soundCue')}</button></div>
+    <button class="btn-gold" id="breathGo">${t('start')}</button>`;
+}
+function runBreath() {
+  $('#breathSetup').hidden = true; $('#breathRun').hidden = false;
+  B.end = Date.now() + B.min * 60000;
+  B.scale = 0.45;
+  const ball = $('#breathBall');
+  ball.style.transition = 'none'; ball.style.transform = 'scale(.45)';
+  clearInterval(B.tick);
+  const tick = () => {
+    const s = Math.max(0, Math.ceil((B.end - Date.now()) / 1000));
+    $('#breathLeft').textContent = t('left', { t: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` });
+  };
+  tick(); B.tick = setInterval(tick, 250);
+  setTimeout(() => breathStep(0), 60);
+}
+function breathStep(i) {
+  const pat = PATTERNS[B.pat];
+  if (i % pat.length === 0 && i > 0 && Date.now() >= B.end) return finishBreath();
+  const [kind, sec] = pat[i % pat.length];
+  $('#breathWord').textContent = t(kind);
+  if (kind !== 'hold') B.scale = kind === 'inhale' ? 1 : 0.45;
+  const ball = $('#breathBall');
+  ball.style.transition = `transform ${sec}s ease-in-out`;
+  ball.style.transform = `scale(${B.scale})`;
+  if (B.cue && kind !== 'hold') Ambient.cue(kind === 'inhale' ? 1 : 0.1, sec);
+  B.timer = setTimeout(() => breathStep(i + 1), sec * 1000);
+}
+function stopBreath() {
+  clearTimeout(B.timer); clearInterval(B.tick);
+  Ambient.cue(0, 0.6);
+}
+function finishBreath() { stopBreath(); toast(t('breathDone')); closeBreath(); }
+function closeBreath() {
+  stopBreath();
+  $('#breath').hidden = true;
+  document.body.classList.remove('in-player');
+  renderMini();
+}
+
+// ---------- 받아 두기(웹에서만) ----------
+async function modeCached(m) {
+  if (!('caches' in window)) return false;
+  const c = await caches.open(AUDIO_CACHE);
+  for (const id of S.data.modes[m].tracks) if (!(await c.match(S.data.tracks[id].src))) return false;
+  return true;
+}
+async function updateDlBtn() {
+  if (NATIVE || !S.mode) return;
+  const done = await modeCached(S.mode);
+  $('#dlBtn').classList.toggle('done', done);
+}
+async function download() {
+  if (!('caches' in window)) return;
+  const btn = $('#dlBtn');
+  if (btn.classList.contains('busy')) return;
+  btn.classList.add('busy');
+  const c = await caches.open(AUDIO_CACHE);
+  const ids = S.data.modes[S.mode].tracks;
+  try {
+    let n = 0;
+    for (const id of ids) {
+      const src = S.data.tracks[id].src;
+      if (!(await c.match(src))) {
+        const r = await fetch(src);
+        if (!r.ok) throw new Error(r.status);
+        await c.put(src, r);
+      }
+      toast(`${t('downloading')} ${++n}/${ids.length}`, true);
+    }
+    toast(t('downloaded'));
+  } catch (e) { toast(t('dlFail')); }
+  btn.classList.remove('busy');
+  updateDlBtn();
+}
+
+// ---------- 알림 ----------
+let toastTimer;
+function toast(msg, stay) {
+  const el = $('#toast');
+  el.textContent = msg; el.hidden = false;
+  clearTimeout(toastTimer);
+  if (!stay) toastTimer = setTimeout(() => (el.hidden = true), 3500);
+}
+
+// ---------- 이벤트 ----------
+document.addEventListener('click', (e) => {
+  const el = e.target;
+  if (el.classList.contains('sheet')) { el.hidden = true; pv.pause(); return; }
+  let x;
+  if ((x = el.closest('[data-fav]'))) return toggleFav(x.dataset.fav);
+  if ((x = el.closest('[data-delmix]'))) { S.mixes.splice(+x.dataset.delmix, 1); store.set('mixes', S.mixes); renderHome(); return renderMixes(); }
+  if ((x = el.closest('[data-pv]'))) return preview(x.dataset.pv);
+  if ((x = el.closest('[data-asnd]'))) { S.alarm.src = x.dataset.asnd; pv.pause(); $('#alarmSoundSheet').hidden = true; return saveAlarm(); }
+  if ((x = el.closest('[data-play]'))) return playFrom(x.dataset.play, x.dataset.list);
+  if ((x = el.closest('[data-mix]'))) {
+    const k = x.dataset.mix, m = k[0] === 'p' ? PRESETS[+k.slice(1)].layers : S.mixes[+k.slice(1)].layers;
+    S.soundCat = 'all'; return applyMix(m);
+  }
+  const b = el.closest('button');
+  if (!b) { if (!el.closest('#langMenu')) $('#langMenu').hidden = true; return; }
+  const d = b.dataset;
+  if (d.mode) return openMode(d.mode);
+  if (d.tab) return showTab(d.tab);
+  if (d.lang) { S.lang = d.lang; store.set('lang', S.lang); $('#langMenu').hidden = true; applyLang(); if (window.DuriupKit) DuriupKit.relang(); return renderHouse(S.tab, true); }
+  if (d.min !== undefined) { setTimer(+d.min); $('#timerSheet').hidden = true; return; }
+  if (d.mcat) { S.musicCat = d.mcat; return renderMusic(); }
+  if (d.scat) { S.soundCat = d.scat; return renderSounds(); }
+  if (d.snd) return toggleSound(d.snd);
+  if (d.stimer !== undefined) { S.sleepTimer = +d.stimer; store.set('sleepTimer', S.sleepTimer); return renderSleep(); }
+  if (d.fade) { S.alarm.fade = +d.fade; return saveAlarm(); }
+  if (d.bpat) { B.pat = d.bpat; store.set('breathPat', B.pat); return renderBreathSetup(); }
+  if (d.bmin) { B.min = +d.bmin; store.set('breathMin', B.min); return renderBreathSetup(); }
+  if (d.go === 'breath') return openBreath();
+  if (d.go === 'alarm') { showTab('sleep'); return $('#alarmCard').scrollIntoView({ behavior: 'smooth' }); }
+  if (d.go === 'mixes') { S.soundCat = 'mixes'; return showTab('sounds'); }
+  switch (b.id) {
+    case 'langBtn': $('#langMenu').hidden = !$('#langMenu').hidden; break;
+    case 'backBtn': closePlayer(); break;
+    case 'playBtn': case 'miniPlay': togglePlay(); break;
+    case 'miniOpen': if (S.mode) openPlayer(); else showTab('sounds'); break;
+    case 'prevBtn': prevTrack(); break;
+    case 'nextBtn': if (S.playing) playTrack(nextTrack(), false); else { S.cur = null; start(); } break;
+    case 'timerBtn': $('#timerSheet').hidden = false; break;
+    case 'dlBtn': download(); break;
+    case 'favBtn': if (S.cur) toggleFav(S.cur.id); break;
+    case 'pickSounds': closePlayer(); S.soundCat = 'all'; showTab('sounds'); break;
+    case 'clearSounds': applyMix({}); break;
+    case 'saveMixBtn': $('#mixNameInput').value = `${t('myMix')} ${S.mixes.length + 1}`; $('#mixSheet').hidden = false; break;
+    case 'mixCancel': $('#mixSheet').hidden = true; break;
+    case 'mixSave': {
+      const layers = {};
+      activeNames().forEach((n) => (layers[n] = S.layers[n]));
+      S.mixes.unshift({ name: $('#mixNameInput').value.trim() || t('myMix'), layers });
+      store.set('mixes', S.mixes);
+      $('#mixSheet').hidden = true; toast(t('mixSaved')); renderHome();
+      break;
+    }
+    case 'startSleepBtn': startSleep(); break;
+    case 'wokeBtn': case 'askYes': closeSleep(Date.now()); break;
+    case 'askNo': S.sleep.open = null; saveSleep(); renderMorning(); break;
+    case 'alarmSoundBtn': renderAlarmSounds(); $('#alarmSoundSheet').hidden = false; break;
+    case 'exactBtn': if (NATIVE) NATIVE.openAlarmPermission(); break;
+    case 'fullBtn': if (NATIVE && NATIVE.openFullScreenPermission) NATIVE.openFullScreenPermission(); break;
+    case 'breathClose': closeBreath(); break;
+    case 'breathGo': runBreath(); break;
+    case 'breathStop': stopBreath(); renderBreathSetup(); break;
+    case 'cueBtn': B.cue = !B.cue; store.set('breathCue', B.cue); renderBreathSetup(); break;
+    case 'moreBtn': openMore(); break;
+  }
+});
+document.addEventListener('input', (e) => {
+  const el = e.target;
+  if (el.dataset.layer) {
+    S.layers[el.dataset.layer] = +el.value; store.set('layers', S.layers);
+    if (isActive()) { Ambient.resume(); Ambient.set(el.dataset.layer, el.value / 100); }
+    // 같은 소리의 다른 막대도 맞춘다(재생 화면 ↔ 소리 탭)
+    $$(`[data-layer="${el.dataset.layer}"]`).forEach((o) => o !== el && (o.value = el.value));
+  } else if (el.id === 'musicVol') {
+    S.musicVol = +el.value; store.set('musicVol', S.musicVol);
+    if (S.playing && !fades.has(decks[active])) decks[active].volume = targetVol();
+  }
+});
+document.addEventListener('change', (e) => {
+  const el = e.target;
+  if (el.dataset.layer) { if (+el.value === 0) layersChanged(); }   // 0 으로 내리면 켜진 소리 목록에서 뺀다
+  else if (el.id === 'alarmOn') { S.alarm.on = el.checked; saveAlarm(); }
+  else if (el.id === 'snoozeOn') { S.alarm.snooze = el.checked; saveAlarm(); }
+  else if (el.id === 'alarmTime' && el.value) {
+    const [h, m] = el.value.split(':').map(Number);
+    S.alarm.h = h; S.alarm.m = m; S.alarm.on = true; saveAlarm();
+  }
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { CineApp.resume(); playVid(); } else $('#screenVid').pause(); });
+
+// ---------- 안드로이드 앱이 부르는 것(알림창 버튼·뒤로 가기·다시 열기) ----------
+window.CineApp = {
+  play() { if (!isActive()) start(); },
+  pause() { if (isActive()) stopAll(); },
+  prev() { prevTrack(); },
+  next() { if (S.mode) { if (S.playing) playTrack(nextTrack(), false); else { S.cur = null; start(); } } },
+  back() {
+    for (const id of ['#timerSheet', '#alarmSoundSheet', '#mixSheet', '#moreSheet', '#langMenu'])
+      if (!$(id).hidden) { $(id).hidden = true; pv.pause(); return true; }
+    if (!$('#breath').hidden) { closeBreath(); return true; }
+    if (!$('#player').hidden) { closePlayer(); return true; }
+    if (S.tab !== 'home') { showTab('home'); return true; }
+    return false;
+  },
+  resume() {
+    if (!S.data) return;
+    checkWake();
+    $('#greet').textContent = t(partOfDay());
+    renderMorning();
+    if (S.tab === 'sleep') renderSleep();
+  }
+};
+
+// ---------- 시작 ----------
+(async function init() {
+  $('#musicVol').value = S.musicVol;
+  try { S.data = await (await fetch('data/tracks.json')).json(); } catch { S.data = { modes: {}, tracks: {} }; }
+  // 공개 웹판: 곡·영상은 Hostinger 에서 읽는다(공개 저장소에 곡을 올리지 않음 [KIL 1028·1127]).
+  // 안드로이드 앱은 앱 안 파일, 로컬 미리보기는 web/ 파일 그대로.
+  if (!NATIVE && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))
+    Object.values(S.data.tracks).forEach((tr) => {
+      if (tr.src) tr.src = MEDIA + tr.src;
+      if (tr.video) tr.video = MEDIA + tr.video;
+    });
+  MODES.forEach((m) => (S.data.modes[m] ? S.data.modes[m].tracks : []).forEach((id) => (S.trackMode[id] = m)));
+  S.favs = S.favs.filter((id) => S.data.tracks[id]);
+  if (S.data.channel) { $('#ytLink').href = S.data.channel; $('#ytLink').hidden = $('#ytSep').hidden = false; }
+  if (NATIVE) document.body.classList.add('native');
+  applyLang();
+  showTab('home');
+  loadHouse();
+  // 공용 부품: 의견 보내기(WhatsApp 번호는 kit 기본값)·아이폰 설치 안내. 광고 띠는 위 renderHouse 가 맡는다(띠 자리 없음)
+  if (window.DuriupKit) DuriupKit.init({
+    app: 'cine', appName: 'Cinema Ballad', lang: () => S.lang,
+    email: CONTACT, fbMount: '#dkFb', storePrefix: 'cs_dk_', iosGuide: !NATIVE
+  });
+  checkWake();
+  if (S.alarm.on) saveAlarm();          // 앱을 새로 깔았어도 알람을 다시 맞춘다
+  if (!NATIVE && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();

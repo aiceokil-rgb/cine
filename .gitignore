@@ -1,0 +1,7 @@
+# 곡·영상은 Hostinger(duriup.com.br/media/cine/) — 공개 저장소에 올리지 않는다 [KIL 1028·1127]
+audio/
+video/
+*.m4a
+*.mp3
+*.mp4
+*.wav
