@@ -2,7 +2,7 @@
 // {n} {t} 자리에는 숫자·시각이 들어간다
 const LANG = {
   pt: {
-    morning: 'Bom dia', afternoon: 'Boa tarde', evening: 'Boa noite', night: 'Boa noite',
+    morning: 'Bom dia', afternoon: 'Boa tarde', evening: 'Boa noite', lateNight: 'Boa noite',
     question: 'O que você quer fazer agora?',
     recommended: 'Para agora',
     focus: 'Foco', focusSub: 'Trabalhar e estudar sem distração',
@@ -59,7 +59,7 @@ const LANG = {
     start: 'Começar', stop: 'Parar', breathDone: 'Muito bem. Respire assim sempre que precisar.', soundCue: 'Som guia', left: 'restam {t}'
   },
   en: {
-    morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening', night: 'Good night',
+    morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening', lateNight: 'Good night',
     question: 'What would you like to do now?',
     recommended: 'For now',
     focus: 'Focus', focusSub: 'Work and study without distraction',
@@ -116,7 +116,7 @@ const LANG = {
     start: 'Start', stop: 'Stop', breathDone: 'Well done. Come back whenever you need it.', soundCue: 'Guide tone', left: '{t} left'
   },
   es: {
-    morning: 'Buenos días', afternoon: 'Buenas tardes', evening: 'Buenas noches', night: 'Buenas noches',
+    morning: 'Buenos días', afternoon: 'Buenas tardes', evening: 'Buenas noches', lateNight: 'Buenas noches',
     question: '¿Qué quieres hacer ahora?',
     recommended: 'Para ahora',
     focus: 'Enfoque', focusSub: 'Trabajar y estudiar sin distracciones',
@@ -173,7 +173,7 @@ const LANG = {
     start: 'Empezar', stop: 'Parar', breathDone: 'Muy bien. Vuelve cuando lo necesites.', soundCue: 'Tono guía', left: 'quedan {t}'
   },
   ko: {
-    morning: '좋은 아침이에요', afternoon: '좋은 오후예요', evening: '편안한 저녁이에요', night: '편안한 밤 되세요',
+    morning: '좋은 아침이에요', afternoon: '좋은 오후예요', evening: '편안한 저녁이에요', lateNight: '편안한 밤 되세요',
     question: '지금 무엇을 하고 싶으세요?',
     recommended: '지금 추천',
     focus: '집중', focusSub: '일과 공부에 몰입',

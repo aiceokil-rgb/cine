@@ -105,7 +105,7 @@ function renderAll() {
 
 function partOfDay() {
   const h = new Date().getHours();
-  return h < 5 ? 'night' : h < 12 ? 'morning' : h < 18 ? 'afternoon' : h < 22 ? 'evening' : 'night';
+  return h < 5 ? 'lateNight' : h < 12 ? 'morning' : h < 18 ? 'afternoon' : h < 22 ? 'evening' : 'lateNight';   // 'night' 는 귀뚜라미 소리 이름이라 따로
 }
 function recommendedMode() {
   const h = new Date().getHours();
