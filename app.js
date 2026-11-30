@@ -902,7 +902,9 @@ window.CineApp = {
     DuriupKit.init({
       app: 'cine', appName: 'Cinema Ballad', lang: () => S.lang,
       houseUrl: 'https://sortemax.duriup.com.br/house-ads.json', houseFallback: fallback,
-      email: CONTACT, stripMount: '#dkStrip', storePrefix: 'cs_dk_', iosGuide: !NATIVE
+      email: CONTACT, stripMount: '#dkStrip', storePrefix: 'cs_dk_', iosGuide: !NATIVE,
+      // 방문 통계(GA, kit 기본 측정 ID)·꼬리표 ?src= — 공개 웹판에서만. 안드로이드 앱·로컬 미리보기는 끔 [1130 공동지시, 처리방침 웹판 단락]
+      stats: !NATIVE && location.hostname === 'cine.duriup.com.br'
     });
     DuriupKit.mountMais({
       mount: '#dkMais', shareUrl: SHARE_URL, shareQr: 'icons/qr-cine.svg', shareTitle: 'Cinema Ballad',
