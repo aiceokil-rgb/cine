@@ -78,12 +78,12 @@ const t = (k, v) => {
   if (v) for (const [a, b] of Object.entries(v)) s = s.replace('{' + a + '}', b);
   return s;
 };
-const locale = () => ({ pt: 'pt-BR', en: 'en-US', es: 'es', ko: 'ko-KR' }[S.lang]);
+const locale = () => ({ pt: 'pt-BR', en: 'en-US', es: 'es', ko: 'ko-KR', zh: 'zh-CN' }[S.lang]);
 const clock = (ts) => new Date(ts).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
 const clockMin = (m) => { const d = new Date(); d.setHours(0, (Math.round(m) % 1440 + 1440) % 1440, 0, 0); return clock(d); };
 const dur = (min) => {
   const h = Math.floor(min / 60), m = Math.round(min % 60);
-  return S.lang === 'ko' ? `${h}시간 ${m}분` : `${h}h ${m}min`;
+  return S.lang === 'ko' ? `${h}시간 ${m}분` : S.lang === 'zh' ? `${h}小时${m}分钟` : `${h}h ${m}min`;
 };
 const secLabel = (s) => (s < 60 ? s + t('sec') : s / 60 + ' ' + t('min'));
 
