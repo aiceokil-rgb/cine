@@ -396,3 +396,6 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border: 0; bord
 /* kit 1.1 Mais 탭 색(공용 틀이 이 변수를 따름) */
 :root { --surf: rgba(255, 245, 225, .045); --surf3: rgba(255, 245, 225, .09); --t3: #8f846f; --green2: #e7c487; --sh: 0 10px 30px rgba(0, 0, 0, .35); }
 #dkMais { margin-bottom: 14px; }
+
+/* 앱 소개 페이지 카드(1205) */
+.about .aboutLink { display: inline-block; margin-top: 12px; text-decoration: none; }

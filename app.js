@@ -144,13 +144,12 @@ const MAIS_SETTINGS = [
   { icon: '🌐', label: { pt: 'Idioma', es: 'Idioma', en: 'Language', ko: '언어', zh: '语言' },
     onClick: () => { showTab('home'); $('#langMenu').hidden = false; } },
   { icon: '⏰', label: { pt: 'Alarme', es: 'Alarma', en: 'Alarm', ko: '알람', zh: '闹钟' },
-    onClick: () => { showTab('sleep'); $('#alarmCard').scrollIntoView({ behavior: 'smooth' }); } },
-  // 이 앱 소개 페이지(홍보실 공개, 1205 지시 — 주소 /apps/cine-sound/)
-  { icon: 'ℹ️', href: 'https://duriup.com.br/apps/cine-sound/?src=cine-app',
-    label: { pt: 'Sobre o Cinema Ballad', es: 'Acerca de Cinema Ballad', en: 'About Cinema Ballad', ko: 'Cinema Ballad 소개', zh: '关于 Cinema Ballad' },
-    sub: { pt: 'Todas as funções e perguntas frequentes', es: 'Todas las funciones y preguntas frecuentes', en: 'All features and FAQ', ko: '모든 기능과 자주 묻는 질문', zh: '全部功能和常见问题' } }
+    onClick: () => { showTab('sleep'); $('#alarmCard').scrollIntoView({ behavior: 'smooth' }); } }
 ];
+// 앱 소개 페이지 — 꼬리표: 웹 cine-mais / 안드로이드 cine-app (kit README 꼬리표 표, 1205 고침)
+const ABOUT_URL = 'https://duriup.com.br/apps/cine-sound/?src=' + (NATIVE ? 'cine-app' : 'cine-mais');
 function renderInfo() {
+  document.querySelectorAll('.aboutLink').forEach((a) => (a.href = ABOUT_URL));
   $('#howList').innerHTML = [1, 2, 3, 4, 5].map((i) => `<li>${esc(t('how' + i))}</li>`).join('');
   if (S.data && S.data.channel) $('#subLink').href = S.data.channel + '?sub_confirmation=1';
   $('#appVer').textContent = S.data && S.data.version ? S.data.version.slice(0, 8) : '';
