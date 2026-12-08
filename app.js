@@ -139,20 +139,17 @@ const SHARE_TEXT = {
   ko: '집중·휴식·수면을 위한 영화 음악 — 무료, 브라우저에서 바로:',
   zh: '用于专注、放松和睡眠的电影音乐——免费，浏览器即用：'
 };
-// Mais 탭 2번 칸: 이 앱 고유 설정 바로가기
+// Mais 탭 자리 A: 이 앱 고유 설정(언어·설치 줄은 kit 1.4 가 그림 — 여기 넣지 않음)
+const openLang = () => { showTab('home'); $('#langMenu').hidden = false; };
 const MAIS_SETTINGS = [
-  { icon: '🌐', label: { pt: 'Idioma', es: 'Idioma', en: 'Language', ko: '언어', zh: '语言' },
-    onClick: () => { showTab('home'); $('#langMenu').hidden = false; } },
   { icon: '⏰', label: { pt: 'Alarme', es: 'Alarma', en: 'Alarm', ko: '알람', zh: '闹钟' },
     onClick: () => { showTab('sleep'); $('#alarmCard').scrollIntoView({ behavior: 'smooth' }); } }
 ];
 // 앱 소개 페이지 — 꼬리표: 웹 cine-mais / 안드로이드 cine-app (kit README 꼬리표 표, 1205 고침)
 const ABOUT_URL = 'https://duriup.com.br/apps/cine-sound/?src=' + (NATIVE ? 'cine-app' : 'cine-mais');
 function renderInfo() {
-  document.querySelectorAll('.aboutLink').forEach((a) => (a.href = ABOUT_URL));
   $('#howList').innerHTML = [1, 2, 3, 4, 5].map((i) => `<li>${esc(t('how' + i))}</li>`).join('');
   if (S.data && S.data.channel) $('#subLink').href = S.data.channel + '?sub_confirmation=1';
-  $('#appVer').textContent = S.data && S.data.version ? S.data.version.slice(0, 8) : '';
 }
 
 // ---------- 홈 ----------
@@ -898,21 +895,26 @@ window.CineApp = {
   if (NATIVE) document.body.classList.add('native');
   applyLang();
   showTab('home');
-  // 공용 kit 1.1: 서로 광고 띠·의견 보내기·아이폰 설치 안내·Mais 탭. WhatsApp 번호는 kit 기본값(앱에 넣지 않음)
+  // 공용 kit 1.4: 서로 광고 띠·의견 보내기·설치 띠(아이폰 안내 포함)·Mais 줄 목록. WhatsApp 번호는 kit 기본값(앱에 넣지 않음)
   if (window.DuriupKit) {
     let fallback = null;
     try { fallback = (await (await fetch('data/house-ads.json')).json()).ads; } catch {}
     DuriupKit.init({
       app: 'cine', appName: 'Cinema Ballad', lang: () => S.lang,
       houseUrl: 'https://sortemax.duriup.com.br/house-ads.json', houseFallback: fallback,
-      email: CONTACT, stripMount: '#dkStrip', storePrefix: 'cs_dk_', iosGuide: !NATIVE,
+      email: CONTACT, stripMount: '#dkStrip', storePrefix: 'cs_dk_',
+      // 설치 띠·줄(1208 기획부): 안드로이드 앱 안은 끔. appStart = manifest start_url 의 표시(아이콘으로 열면 "앱 있음")
+      installMount: '#dkInstall', icon: 'icons/icon-192.png', appStart: 'source=pwa', install: !NATIVE,
       // 방문 통계(GA, kit 기본 측정 ID)·꼬리표 ?src= — 공개 웹판에서만. 안드로이드 앱·로컬 미리보기는 끔 [1130 공동지시, 처리방침 웹판 단락]
       stats: !NATIVE && location.hostname === 'cine.duriup.com.br'
     });
     DuriupKit.mountMais({
       mount: '#dkMais', shareUrl: SHARE_URL, shareQr: 'icons/qr-cine.svg', shareTitle: 'Cinema Ballad',
       shareText: (l) => (SHARE_TEXT[l] || SHARE_TEXT.en) + ' ' + SHARE_URL,
-      settings: MAIS_SETTINGS, version: APP_VERSION, toast: (m, long) => toast(m, false)
+      lang: { onClick: openLang }, settings: MAIS_SETTINGS,
+      guide: () => $('#howCard').scrollIntoView({ behavior: 'smooth' }),
+      aboutUrl: ABOUT_URL, privacyUrl: 'privacidade/', card: '#maisCard',
+      version: APP_VERSION, toast: (m, long) => toast(m, false)
     });
     renderHouse(S.tab);
   }

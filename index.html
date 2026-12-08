@@ -26,6 +26,7 @@
       <button data-lang="zh">中文</button>
     </div>
   </header>
+  <div id="dkInstall"></div>
 
   <section class="hello">
     <p id="greet" class="greet"></p>
@@ -80,9 +81,10 @@
   <div class="house" data-house></div>
 </main>
 
-<!-- Mais(더 보기): 맨 위는 공용 kit Mais 틀(칸 순서 고정, 1128 공동지시), 그 아래 이 앱의 채널·사용법 -->
+<!-- Mais(더 보기): 공용 kit 1.4 줄 목록(모든 앱 같은 틀, 1208 기획부). 이 앱만의 채널·사용법은 kit 자리 C(card) 로 들어간다 -->
 <main id="tab-info" class="screen tab" hidden>
   <div id="dkMais"></div>
+  <div id="maisCard">
   <section class="card chan">
     <img class="chan-logo" src="img/channel-logo.webp" alt="Cinema Ballad">
     <h2 class="chan-name">Cinema Ballad</h2>
@@ -92,25 +94,12 @@
       <span data-i18n="subscribe"></span>
     </a>
   </section>
-  <section class="card">
+  <section id="howCard" class="card">
     <p class="card-title" data-i18n="howTitle"></p>
     <ol id="howList" class="how"></ol>
   </section>
-  <!-- 앱 소개 페이지(홍보실, 1205 고침 지시: Mais 맨 아래 카드 + 바닥글, 꼬리표 웹 cine-mais · 안드로이드 cine-app) -->
-  <section class="card about">
-    <p class="card-title" data-i18n="aboutTitle"></p>
-    <p class="muted" data-i18n="aboutDesc"></p>
-    <a class="aboutLink chip wide" target="_blank" rel="noopener" data-i18n="aboutOpen"></a>
-  </section>
+  </div>
   <div class="house" data-house></div>
-  <footer class="foot">
-    <a href="privacidade/" data-i18n="privacy"></a>
-    <span>·</span>
-    <a class="aboutLink" target="_blank" rel="noopener" data-i18n="aboutTitle"></a>
-    <span>·</span>
-    <span><span data-i18n="version"></span> <span id="appVer"></span></span>
-    <p class="by">Duriup</p>
-  </footer>
 </main>
 
 <!-- 작은 재생 막대 -->
@@ -236,7 +225,7 @@
 
 <div id="toast" class="toast" hidden></div>
 
-<script src="kit/duriup-kit.js?v=3"></script>
+<script src="kit/duriup-kit.js?v=4"></script>
 <script src="i18n.js"></script>
 <script src="ambient.js"></script>
 <script src="app.js"></script>
