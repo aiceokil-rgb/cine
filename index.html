@@ -82,7 +82,7 @@
   <div class="house" data-house></div>
 </main>
 
-<!-- Mais(더 보기): 공용 kit 1.4 줄 목록(모든 앱 같은 틀, 1208 기획부). 이 앱만의 채널·사용법은 kit 자리 C(card) 로 들어간다 -->
+<!-- Mais(더 보기): 공용 kit 1.4 줄 목록(모든 앱 같은 틀, 1208 기획부). 채널 카드는 kit 자리 C(card), 사용법은 도움말 "사용법 다시 보기" 창(#howSheet) [KIL 1211] -->
 <main id="tab-info" class="screen tab" hidden>
   <div id="dkMais"></div>
   <div id="maisCard">
@@ -94,10 +94,6 @@
       <svg class="yt" viewBox="0 0 28 20"><rect width="28" height="20" rx="5.5" fill="#FF0033"/><path d="M11.2 5.8v8.4l7.3-4.2z" fill="#fff"/></svg>
       <span data-i18n="subscribe"></span>
     </a>
-  </section>
-  <section id="howCard" class="card">
-    <p class="card-title" data-i18n="howTitle"></p>
-    <ol id="howList" class="how"></ol>
   </section>
   </div>
   <div class="house" data-house></div>
@@ -198,6 +194,20 @@
 </section>
 
 <!-- 시트들 -->
+<!-- 사용법: 더 보기 > 도움말 > 사용법 다시 보기 [KIL 1211] -->
+<div id="howSheet" class="sheet" hidden>
+  <div class="sheet-box tall">
+    <p class="sheet-title" data-i18n="howTitle"></p>
+    <ol id="howList" class="how"></ol>
+    <button id="howClose" class="chip wide how-close" data-i18n="close"></button>
+  </div>
+</div>
+<!-- 새 버전 띠(앱-원칙 3): 서비스 워커가 바뀌면 화면 아래 큰 띠, 닫아도 다른 탭에서 다시 -->
+<div id="upd" class="upd" hidden>
+  <b data-i18n="updTxt"></b>
+  <button id="updGo" data-i18n="updBtn"></button>
+  <button id="updX" class="upd-x" data-i18n-label="close">✕</button>
+</div>
 <div id="timerSheet" class="sheet" hidden>
   <div class="sheet-box">
     <p class="sheet-title" data-i18n="timer"></p>

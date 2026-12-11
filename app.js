@@ -113,6 +113,7 @@ function recommendedMode() {
 }
 
 // ---------- 탭 ----------
+const UPD = { ready: false, closedOn: null };   // 새 버전 띠 상태
 function showTab(name) {
   S.tab = name;
   $$('.tab').forEach((el) => (el.hidden = el.id !== 'tab-' + name));
@@ -121,6 +122,7 @@ function showTab(name) {
   if (window.DuriupKit) DuriupKit.navTab(name);   // 뒤로 가기 = 바로 전 탭(kit nav)
   ({ home: renderHome, music: renderMusic, sounds: renderSounds, sleep: renderSleep, info: renderInfo })[name]();
   renderHouse(name);
+  if (UPD.ready && UPD.closedOn !== name) $('#upd').hidden = false;   // 닫아도 다른 탭에서 다시(앱-원칙 3)
 }
 
 // ---------- 서로 광고 띠: 공용 kit 띠 하나(#dkStrip)를 지금 탭 아래 자리로 옮긴다 [1128 공동지시] ----------
@@ -825,6 +827,9 @@ document.addEventListener('click', (e) => {
     case 'exactBtn': if (NATIVE) NATIVE.openAlarmPermission(); break;
     case 'fullBtn': if (NATIVE && NATIVE.openFullScreenPermission) NATIVE.openFullScreenPermission(); break;
     case 'breathClose': closeBreath(); break;
+    case 'howClose': $('#howSheet').hidden = true; break;
+    case 'updGo': location.reload(); break;
+    case 'updX': $('#upd').hidden = true; UPD.closedOn = S.tab; break;
     case 'breathGo': runBreath(); break;
     case 'breathStop': stopBreath(); renderBreathSetup(); break;
     case 'cueBtn': B.cue = !B.cue; store.set('breathCue', B.cue); renderBreathSetup(); break;
@@ -909,7 +914,7 @@ window.CineApp = {
       // 방문 통계(GA, kit 기본 측정 ID)·꼬리표 ?src= — 공개 웹판에서만. 안드로이드 앱·로컬 미리보기는 끔 [1130 공동지시, 처리방침 웹판 단락]
       stats: !NATIVE && location.hostname === 'cine.duriup.com.br',
       // 뒤로 가기 = 바로 전 단계(kit nav, 웹앱 공통 주의): 열린 창·재생 화면·호흡을 닫고, 없으면 바로 전 탭, 홈에서만 나감 [실측 1210 개인폰: 재생 화면에서 뒤로 = 앱 나감]
-      nav: { tab: S.tab, overlays: ['#timerSheet', '#alarmSoundSheet', '#mixSheet', '#langMenu', '#breath', '#player'], showTab: (id) => showTab(id) }
+      nav: { tab: S.tab, overlays: ['#howSheet', '#timerSheet', '#alarmSoundSheet', '#mixSheet', '#langMenu', '#breath', '#player'], showTab: (id) => showTab(id) }
     });
     // kit 가 뒤로 가기로 창을 닫을 때는 hidden 만 바꾼다 → 단추로 닫을 때와 같은 정리를 여기서
     const onHide = (sel, fn) => new MutationObserver(() => { if ($(sel).hidden) fn(); }).observe($(sel), { attributes: true, attributeFilter: ['hidden'] });
@@ -920,7 +925,7 @@ window.CineApp = {
       mount: '#dkMais', shareUrl: SHARE_URL, shareQr: 'icons/qr-cine.svg', shareTitle: 'Cinema Ballad',
       shareText: (l) => (SHARE_TEXT[l] || SHARE_TEXT.en) + ' ' + SHARE_URL,
       lang: { onClick: openLang }, settings: MAIS_SETTINGS,
-      guide: () => $('#howCard').scrollIntoView({ behavior: 'smooth' }),
+      guide: () => { $('#howSheet').hidden = false; },   // 사용법은 도움말 > 사용법 다시 보기 창 [KIL 1211]
       aboutUrl: ABOUT_URL, privacyUrl: 'privacidade/', card: '#maisCard',
       version: APP_VERSION, toast: (m, long) => toast(m, false)
     });
@@ -928,5 +933,17 @@ window.CineApp = {
   }
   checkWake();
   if (S.alarm.on) saveAlarm();          // 앱을 새로 깔았어도 알람을 다시 맞춘다
-  if (!NATIVE && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  // 새 버전 알림(앱-원칙 3) [KIL 1211]: 열어 둔 채로 돌아오면 sw.js 를 다시 확인 → 새 판이 자리 잡으면(controllerchange) 아래 큰 띠.
+  // 저절로 새로 고치지 않는다(듣던 음악이 끊김) — [새로 고치기] 를 누를 때만
+  if (!NATIVE && 'serviceWorker' in navigator) {
+    const hadCtrl = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js').then((reg) => {
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+      setInterval(() => reg.update().catch(() => {}), 30 * 60 * 1000);
+    }).catch(() => {});
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadCtrl || UPD.ready) return;
+      UPD.ready = true; UPD.closedOn = null; $('#upd').hidden = false;
+    });
+  }
 })();

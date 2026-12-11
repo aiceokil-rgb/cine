@@ -399,3 +399,22 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border: 0; bord
 
 /* 앱 소개 페이지 카드(1205) */
 .about .aboutLink { display: inline-block; margin-top: 12px; text-decoration: none; }
+
+/* 사용법 창 [KIL 1211] */
+#howSheet .sheet-box { max-height: 86vh; overflow-y: auto; }
+.how-close { width: 100%; margin-top: 18px; min-height: 48px; justify-content: center; }
+
+/* 새 버전 띠(앱-원칙 3): 탭 막대·작은 재생 막대 위, 크게 */
+.upd {
+  position: fixed; left: 10px; right: 10px; z-index: 45; max-width: 540px; margin: 0 auto;
+  bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px);
+  display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 16px;
+  background: linear-gradient(155deg, #f0d79e, #c99a4e); color: #2b1d0c; border-radius: 18px;
+  box-shadow: 0 12px 32px rgba(0,0,0,.5);
+}
+.upd[hidden] { display: none; }
+.upd b { flex: 1; font-size: 15px; line-height: 1.35; }
+#updGo { flex: none; min-height: 44px; padding: 0 16px; border-radius: 14px; background: #2b1d0c; color: #f0d79e; font-weight: 700; font-size: 14px; }
+.upd-x { flex: none; width: 40px; height: 44px; font-size: 18px; color: #2b1d0c; }
+#mini:not([hidden]) ~ #upd { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 86px); }   /* 작은 재생 막대 위로 */
+.in-player .upd { display: none; }   /* 재생 화면에서는 가리지 않고, 나오면 다시 */
