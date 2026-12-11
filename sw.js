@@ -1,5 +1,5 @@
 // 고칠 때마다 SHELL 이름의 숫자를 하나 올린다(안 올리면 설치한 사람에게 새 버전이 안 보임)
-const SHELL = 'cine-shell-v21';
+const SHELL = 'cine-shell-v22';
 const AUDIO = 'cine-audio-v1';
 const FILES = ['./', 'index.html', 'style.css', 'i18n.js', 'ambient.js', 'app.js', 'manifest.json', 'data/tracks.json', 'icons/icon-192.png', 'kit/duriup-kit.js', 'icons/qr-cine.svg', 'data/house-ads.json'];
 
