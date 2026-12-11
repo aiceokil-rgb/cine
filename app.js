@@ -118,6 +118,7 @@ function showTab(name) {
   $$('.tab').forEach((el) => (el.hidden = el.id !== 'tab-' + name));
   $$('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
   window.scrollTo(0, 0);
+  if (window.DuriupKit) DuriupKit.navTab(name);   // 뒤로 가기 = 바로 전 탭(kit nav)
   ({ home: renderHome, music: renderMusic, sounds: renderSounds, sleep: renderSleep, info: renderInfo })[name]();
   renderHouse(name);
 }
@@ -906,8 +907,15 @@ window.CineApp = {
       // 설치 띠·줄(1208 기획부): 안드로이드 앱 안은 끔. appStart = manifest start_url 의 표시(아이콘으로 열면 "앱 있음")
       installMount: '#dkInstall', icon: 'icons/icon-192.png', appStart: 'source=pwa', install: !NATIVE,
       // 방문 통계(GA, kit 기본 측정 ID)·꼬리표 ?src= — 공개 웹판에서만. 안드로이드 앱·로컬 미리보기는 끔 [1130 공동지시, 처리방침 웹판 단락]
-      stats: !NATIVE && location.hostname === 'cine.duriup.com.br'
+      stats: !NATIVE && location.hostname === 'cine.duriup.com.br',
+      // 뒤로 가기 = 바로 전 단계(kit nav, 웹앱 공통 주의): 열린 창·재생 화면·호흡을 닫고, 없으면 바로 전 탭, 홈에서만 나감 [실측 1210 개인폰: 재생 화면에서 뒤로 = 앱 나감]
+      nav: { tab: S.tab, overlays: ['#timerSheet', '#alarmSoundSheet', '#mixSheet', '#langMenu', '#breath', '#player'], showTab: (id) => showTab(id) }
     });
+    // kit 가 뒤로 가기로 창을 닫을 때는 hidden 만 바꾼다 → 단추로 닫을 때와 같은 정리를 여기서
+    const onHide = (sel, fn) => new MutationObserver(() => { if ($(sel).hidden) fn(); }).observe($(sel), { attributes: true, attributeFilter: ['hidden'] });
+    onHide('#player', () => { if (document.body.classList.contains('in-player') && $('#breath').hidden) closePlayer(); });
+    onHide('#breath', () => { if (B.tick || document.body.classList.contains('in-player')) closeBreath(); });
+    onHide('#alarmSoundSheet', () => pv.pause());
     DuriupKit.mountMais({
       mount: '#dkMais', shareUrl: SHARE_URL, shareQr: 'icons/qr-cine.svg', shareTitle: 'Cinema Ballad',
       shareText: (l) => (SHARE_TEXT[l] || SHARE_TEXT.en) + ' ' + SHARE_URL,
