@@ -866,7 +866,7 @@ window.CineApp = {
   prev() { prevTrack(); },
   next() { if (S.mode) { if (S.playing) playTrack(nextTrack(), false); else { S.cur = null; start(); } } },
   back() {
-    for (const id of ['#timerSheet', '#alarmSoundSheet', '#mixSheet', '#langMenu'])
+    for (const id of ['#howSheet', '#timerSheet', '#alarmSoundSheet', '#mixSheet', '#langMenu'])
       if (!$(id).hidden) { $(id).hidden = true; pv.pause(); return true; }
     const dk = document.querySelector('.dk-ov');            // kit 창(의견·앱 더 보기·설치 안내)
     if (dk) { const x = dk.querySelector('[data-dk-close]'); if (x) x.click(); else dk.remove(); return true; }
