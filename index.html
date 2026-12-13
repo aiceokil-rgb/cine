@@ -2,8 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<script>
+// 테마 = 밝게·어둡게 두 가지. 화면 그리기 전에 붙인다(깜빡임 없음). 저장값이 없으면 어둡게 — 영화관 분위기라 폰 설정을 따르지 않음 [KIL 1213]
+(function(){var t='';try{t=localStorage.getItem('cs.theme');}catch(e){}t=t==='"light"'?'light':'dark';document.documentElement.setAttribute('data-theme',t);})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0d0b09">
+<meta name="theme-color" id="metaTheme" content="#0d0b09">
 <meta name="description" content="Cinematic instrumental music for focus, relaxation and sleep — by Cinema Ballad.">
 <title>Cinema Ballad</title>
 <link rel="manifest" href="manifest.json">
@@ -18,14 +22,7 @@
 <main id="tab-home" class="screen tab">
   <header class="top">
     <div class="brand"><img class="brand-logo" src="img/channel-logo.webp" alt=""> Cinema Ballad</div>
-    <button id="langBtn" class="chip" aria-haspopup="true" aria-label="Language">PT</button>
-    <div id="langMenu" class="lang-menu" hidden>
-      <button data-lang="pt">Português</button>
-      <button data-lang="en">English</button>
-      <button data-lang="es">Español</button>
-      <button data-lang="ko">한국어</button>
-      <button data-lang="zh">中文</button>
-    </div>
+    <span id="dkHead"></span><!-- 머리줄 단추 = kit: (?) 사용법 · ☀️/🌙 테마 · 🌐 언어, 모든 앱 같은 모양 [KIL 1213] -->
   </header>
   <div id="dkInstall"></div>
 
@@ -236,7 +233,7 @@
 
 <div id="toast" class="toast" hidden></div>
 
-<script src="kit/duriup-kit.js?v=9"></script>
+<script src="kit/duriup-kit.js?v=10"></script>
 <script src="i18n.js"></script>
 <script src="ambient.js"></script>
 <script src="app.js"></script>

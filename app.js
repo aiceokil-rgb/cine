@@ -92,7 +92,6 @@ function applyLang() {
   document.documentElement.lang = locale();
   $$('[data-i18n]').forEach((el) => (el.textContent = t(el.dataset.i18n)));
   $$('[data-i18n-label]').forEach((el) => el.setAttribute('aria-label', t(el.dataset.i18nLabel)));
-  $('#langBtn').textContent = S.lang.toUpperCase();
   $('#greet').textContent = t(partOfDay());
   renderAll();
   renderTimerOpts();
@@ -143,7 +142,17 @@ const SHARE_TEXT = {
   zh: '用于专注、放松和睡眠的电影音乐——免费，浏览器即用：'
 };
 // Mais 탭 자리 A: 이 앱 고유 설정(언어·설치 줄은 kit 1.4 가 그림 — 여기 넣지 않음)
-const openLang = () => { showTab('home'); $('#langMenu').hidden = false; };
+// 테마 = 밝게·어둡게 두 가지만, 저장값 없으면 어둡게(<head> 스크립트가 먼저 붙임) [KIL 1213]
+const curTheme = () => (document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+function applyTheme(m) {
+  m = m === 'light' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', m);
+  store.set('theme', m);
+  $('#metaTheme').setAttribute('content', m === 'light' ? '#f6f0e4' : '#0d0b09');
+  if (window.DuriupKit && DuriupKit.themeSync) DuriupKit.themeSync();
+}
+const openHow = () => { $('#howSheet').hidden = false; };
+const setLang = (code) => { S.lang = code; store.set('lang', S.lang); applyLang(); };
 const MAIS_SETTINGS = [
   { icon: '⏰', label: { pt: 'Alarme', es: 'Alarma', en: 'Alarm', ko: '알람', zh: '闹钟' },
     onClick: () => { showTab('sleep'); $('#alarmCard').scrollIntoView({ behavior: 'smooth' }); } }
@@ -782,11 +791,10 @@ document.addEventListener('click', (e) => {
     S.soundCat = 'all'; return applyMix(m);
   }
   const b = el.closest('button');
-  if (!b) { if (!el.closest('#langMenu')) $('#langMenu').hidden = true; return; }
+  if (!b) return;
   const d = b.dataset;
   if (d.mode) return openMode(d.mode);
   if (d.tab) return showTab(d.tab);
-  if (d.lang) { S.lang = d.lang; store.set('lang', S.lang); $('#langMenu').hidden = true; applyLang(); if (window.DuriupKit) DuriupKit.relang(); return; }
   if (d.min !== undefined) { setTimer(+d.min); $('#timerSheet').hidden = true; return; }
   if (d.mcat) { S.musicCat = d.mcat; return renderMusic(); }
   if (d.scat) { S.soundCat = d.scat; return renderSounds(); }
@@ -799,7 +807,6 @@ document.addEventListener('click', (e) => {
   if (d.go === 'alarm') { showTab('sleep'); return $('#alarmCard').scrollIntoView({ behavior: 'smooth' }); }
   if (d.go === 'mixes') { S.soundCat = 'mixes'; return showTab('sounds'); }
   switch (b.id) {
-    case 'langBtn': $('#langMenu').hidden = !$('#langMenu').hidden; break;
     case 'backBtn': closePlayer(); break;
     case 'playBtn': case 'miniPlay': togglePlay(); break;
     case 'miniOpen': if (S.mode) openPlayer(); else showTab('sounds'); break;
@@ -866,7 +873,7 @@ window.CineApp = {
   prev() { prevTrack(); },
   next() { if (S.mode) { if (S.playing) playTrack(nextTrack(), false); else { S.cur = null; start(); } } },
   back() {
-    for (const id of ['#howSheet', '#timerSheet', '#alarmSoundSheet', '#mixSheet', '#langMenu'])
+    for (const id of ['#howSheet', '#timerSheet', '#alarmSoundSheet', '#mixSheet'])
       if (!$(id).hidden) { $(id).hidden = true; pv.pause(); return true; }
     const dk = document.querySelector('.dk-ov');            // kit 창(의견·앱 더 보기·설치 안내)
     if (dk) { const x = dk.querySelector('[data-dk-close]'); if (x) x.click(); else dk.remove(); return true; }
@@ -899,6 +906,7 @@ window.CineApp = {
   S.favs = S.favs.filter((id) => S.data.tracks[id]);
   if (S.data.channel) { $('#ytLink').href = S.data.channel; $('#ytLink').hidden = $('#ytSep').hidden = false; }
   if (NATIVE) document.body.classList.add('native');
+  applyTheme(curTheme());
   applyLang();
   showTab('home');
   // 공용 kit 1.4: 서로 광고 띠·의견 보내기·설치 띠(아이폰 안내 포함)·Mais 줄 목록. WhatsApp 번호는 kit 기본값(앱에 넣지 않음)
@@ -914,7 +922,7 @@ window.CineApp = {
       // 방문 통계(GA, kit 기본 측정 ID)·꼬리표 ?src= — 공개 웹판에서만. 안드로이드 앱·로컬 미리보기는 끔 [1130 공동지시, 처리방침 웹판 단락]
       stats: !NATIVE && location.hostname === 'cine.duriup.com.br',
       // 뒤로 가기 = 바로 전 단계(kit nav, 웹앱 공통 주의): 열린 창·재생 화면·호흡을 닫고, 없으면 바로 전 탭, 홈에서만 나감 [실측 1210 개인폰: 재생 화면에서 뒤로 = 앱 나감]
-      nav: { tab: S.tab, overlays: ['#howSheet', '#timerSheet', '#alarmSoundSheet', '#mixSheet', '#langMenu', '#breath', '#player'], showTab: (id) => showTab(id) }
+      nav: { tab: S.tab, overlays: ['#howSheet', '#timerSheet', '#alarmSoundSheet', '#mixSheet', '#breath', '#player'], showTab: (id) => showTab(id) }
     });
     // kit 가 뒤로 가기로 창을 닫을 때는 hidden 만 바꾼다 → 단추로 닫을 때와 같은 정리를 여기서
     const onHide = (sel, fn) => new MutationObserver(() => { if ($(sel).hidden) fn(); }).observe($(sel), { attributes: true, attributeFilter: ['hidden'] });
@@ -924,11 +932,13 @@ window.CineApp = {
     DuriupKit.mountMais({
       mount: '#dkMais', shareUrl: SHARE_URL, shareQr: 'icons/qr-cine.svg', shareTitle: 'Cinema Ballad',
       shareText: (l) => (SHARE_TEXT[l] || SHARE_TEXT.en) + ' ' + SHARE_URL,
-      lang: { onClick: openLang }, settings: MAIS_SETTINGS,
-      guide: () => { $('#howSheet').hidden = false; },   // 사용법은 도움말 > 사용법 다시 보기 창 [KIL 1211]
-      aboutUrl: ABOUT_URL, privacyUrl: 'privacidade/', card: '#maisCard',
+      // kit 1.4.9: 언어 창(언어만, 고르면 바로 닫힘)·테마 스위치는 kit 가 그림 [KIL 1213]
+      lang: { set: setLang }, theme: { get: curTheme, set: applyTheme }, settings: MAIS_SETTINGS,
+      guide: openHow,   // 사용법은 도움말 > 사용법 다시 보기 창 [KIL 1211]
+      aboutUrl: ABOUT_URL, privacyUrl: 'privacidade/', card: $('#maisCard'),   /* 요소로 넘김: 선택자 글이면 언어 바꿔 다시 그릴 때 kit 가 카드를 지움 [1213] */
       version: APP_VERSION, toast: (m, long) => toast(m, false)
     });
+    DuriupKit.mountHead({ mount: '#dkHead', help: openHow });   // 머리줄 (?) = 사용법 창 · 테마 · 언어 [KIL 1213]
     renderHouse(S.tab);
   }
   checkWake();
