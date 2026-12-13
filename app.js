@@ -206,7 +206,7 @@ function todayPicks() {
 // ---------- 음악 탭 ----------
 function listFor(key) {
   if (!S.data) return [];
-  if (key === 'all') return MODES.flatMap((m) => S.data.modes[m].tracks);
+  if (key === 'all') return MODES.flatMap((m) => (S.data.modes[m] || {}).tracks || []);
   if (key === 'liked') return S.favs.filter((id) => S.data.tracks[id]);
   if (key === 'picks') return todayPicks();
   return (S.data.modes[key] && S.data.modes[key].tracks) || [];
@@ -623,7 +623,7 @@ function saveAlarm() {
 // 알람 소리 고르기(미리 듣기)
 const pv = new Audio();
 function renderAlarmSounds() {
-  $('#alarmSounds').innerHTML = MODES.flatMap((m) => S.data.modes[m].tracks).map((id) => {
+  $('#alarmSounds').innerHTML = MODES.flatMap((m) => (S.data.modes[m] || {}).tracks || []).map((id) => {
     const tr = S.data.tracks[id];
     return `<div class="row ${id === S.alarm.src ? 'cur' : ''}" data-asnd="${id}">
       <span class="thumb" style="${tr.img ? `background-image:url('${tr.img}')` : ''}"><button class="pv" data-pv="${id}" aria-label="${t('play')}">${svg('<path d="M8 5l11 7-11 7z"/>')}</button></span>
