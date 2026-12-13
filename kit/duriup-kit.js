@@ -58,7 +58,7 @@ function css(){
  '.dk-fbbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--greenB,var(--bd2,rgba(127,127,127,.3)));background:var(--greenT,transparent);color:inherit;border-radius:12px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}'+
  '.dk-ov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px}'+
  '@media(min-width:600px){.dk-ov{align-items:center}}'+
- '.dk-sh{width:100%;max-width:440px;max-height:86vh;overflow:auto;background:var(--bg2,#fff);color:var(--t1,#111);border-radius:20px;padding:18px 16px 16px;box-shadow:0 10px 40px rgba(0,0,0,.3);font-size:14px;line-height:1.45}'+
+ '.dk-sh{width:100%;max-width:440px;max-height:86vh;overflow:auto;background:var(--bg2,var(--surf,#fff));color:var(--t1,#111);border-radius:20px;padding:18px 16px 16px;box-shadow:0 10px 40px rgba(0,0,0,.3);font-size:14px;line-height:1.45}'+
  '.dk-sh h3{margin:0 0 4px;font-size:18px}.dk-sh p.dk-sub{margin:0 0 12px;color:var(--t2,inherit);opacity:.9}'+
  '.dk-sh textarea{width:100%;box-sizing:border-box;min-height:110px;border:1px solid var(--dk-fi-bd,rgba(128,128,128,.55));border-radius:12px;padding:10px;font:inherit;background:var(--surf2,transparent);color:inherit;resize:vertical}'+
  '.dk-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}'+
@@ -74,7 +74,7 @@ function css(){
  '.dk-steps li{display:flex;gap:12px;align-items:flex-start}'+
  '.dk-ic{flex:none;width:48px;height:48px;border-radius:12px;background:var(--surf2,rgba(127,127,127,.08));border:1px solid var(--bd,rgba(127,127,127,.22));display:flex;align-items:center;justify-content:center;color:#0a84ff}'+
  '.dk-steps b{display:block}.dk-steps small{display:block;opacity:.75;font-size:12px}'+
- '.dk-ios{position:fixed;left:12px;right:12px;bottom:12px;z-index:9998;max-width:440px;margin:0 auto;background:var(--bg2,#fff);color:var(--t1,#111);border:1px solid var(--bd2,rgba(127,127,127,.3));border-radius:16px;padding:12px;box-shadow:0 8px 30px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;font-size:13px}'+
+ '.dk-ios{position:fixed;left:12px;right:12px;bottom:12px;z-index:9998;max-width:440px;margin:0 auto;background:var(--bg2,var(--surf,#fff));color:var(--t1,#111);border:1px solid var(--bd2,rgba(127,127,127,.3));border-radius:16px;padding:12px;box-shadow:0 8px 30px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;font-size:13px}'+
  '.dk-ios div{flex:1}.dk-ios b{display:block;font-size:14px}';
  document.head.appendChild(s);
 }
@@ -300,7 +300,7 @@ function cssMais(){
  '.dk-m-s{background:'+S2+';border:1px solid '+BD+';color:'+T1+';font-size:.82rem;font-weight:600;min-height:44px;padding:6px 12px;border-radius:10px;cursor:pointer;transition:'+TF+'}.dk-m-s:active{background:'+S3+'}'+
  '.dk-m-wa{background:#25d366;color:#04140b;border:none;font-weight:700;min-height:46px;border-radius:13px;font-size:.92rem;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px}'+
  '.dk-m-fi{width:100%;background:'+S2+';border:1px solid '+FB+';border-radius:12px;color:'+T1+';font-size:16px;padding:11px 13px;outline:none;transition:'+TF+'}.dk-m-fi:focus{border-color:'+G+';box-shadow:0 0 0 3px '+GT+'}'+ // 1128 OrcaPix 건의: 테두리가 바탕과 구분되게
- '.dk-m-fi option{background:var(--bg2,#fff);color:'+T1+'}textarea.dk-m-fi{resize:vertical;min-height:96px}'+
+ '.dk-m-fi option{background:var(--bg2,var(--surf,#fff));color:'+T1+'}textarea.dk-m-fi{resize:vertical;min-height:96px}'+
  '.dk-m-nrow{display:flex;flex-direction:column;gap:8px;margin-top:12px}.dk-m-nrow .dk-m-fi{width:100%;min-height:54px;font-size:1.05rem;padding:12px 14px}.dk-m-nrow .dk-m-p{min-height:52px}'+
  '.dk-m-sug{display:none;flex-direction:column;background:var(--surf,#fff);border:1px solid '+GB+';border-radius:12px;overflow:hidden;margin-top:-4px}.dk-m-sug.on{display:flex}'+
  '.dk-m-sug button{border:none;border-bottom:1px solid '+BD+';background:transparent;color:'+T1+';text-align:left;padding:12px 14px;font-size:1rem;min-height:46px;cursor:pointer}.dk-m-sug button:last-child{border-bottom:none}.dk-m-sug button b{color:'+G+'}'+
