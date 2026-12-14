@@ -52,7 +52,7 @@
 
 <!-- 음악 -->
 <main id="tab-music" class="screen tab" hidden>
-  <header class="top"><h2 class="page-title" data-i18n="musicTitle"></h2><span id="musicCount" class="muted"></span></header>
+  <header class="top"><div class="pg-head"><img class="brand-logo" src="img/channel-logo.webp" alt="Cinema Ballad"><h2 class="page-title" data-i18n="musicTitle"></h2></div><span id="musicCount" class="muted"></span></header>
   <div id="musicCats" class="cats"></div>
   <div id="trackList" class="track-list"></div>
   <div class="house" data-house></div>
@@ -60,7 +60,7 @@
 
 <!-- 소리 -->
 <main id="tab-sounds" class="screen tab" hidden>
-  <header class="top"><h2 class="page-title" data-i18n="soundsTitle"></h2></header>
+  <header class="top"><div class="pg-head"><img class="brand-logo" src="img/channel-logo.webp" alt="Cinema Ballad"><h2 class="page-title" data-i18n="soundsTitle"></h2></div></header>
   <p class="hint" data-i18n="soundsHint"></p>
   <div id="soundCats" class="cats"></div>
   <p id="brainHint" class="hint gold" data-i18n="brainHint" hidden></p>
@@ -72,7 +72,7 @@
 
 <!-- 수면 -->
 <main id="tab-sleep" class="screen tab" hidden>
-  <header class="top"><h2 class="page-title" data-i18n="sleepTitle"></h2></header>
+  <header class="top"><div class="pg-head"><img class="brand-logo" src="img/channel-logo.webp" alt="Cinema Ballad"><h2 class="page-title" data-i18n="sleepTitle"></h2></div></header>
   <section id="sleepNow" class="card sleep-now"></section>
   <section id="alarmCard" class="card"></section>
   <section id="sleepStats" class="card"></section>
@@ -81,6 +81,7 @@
 
 <!-- Mais(더 보기): 공용 kit 1.4 줄 목록(모든 앱 같은 틀, 1208 기획부). 채널 카드는 kit 자리 C(card), 사용법은 도움말 "사용법 다시 보기" 창(#howSheet) [KIL 1211] -->
 <main id="tab-info" class="screen tab" hidden>
+  <header class="top"><div class="pg-head"><img class="brand-logo" src="img/channel-logo.webp" alt="Cinema Ballad"><h2 class="page-title" data-i18n="tabInfo"></h2></div></header><!-- 1214 KIL: 모든 탭 왼쪽 위 = 로고 -->
   <div id="dkMais"></div>
   <div id="maisCard">
   <section class="card chan">
@@ -233,7 +234,7 @@
 
 <div id="toast" class="toast" hidden></div>
 
-<script src="kit/duriup-kit.js?v=1411"></script>
+<script src="kit/duriup-kit.js?v=1412"></script>
 <script src="i18n.js"></script>
 <script src="ambient.js"></script>
 <script src="app.js"></script>

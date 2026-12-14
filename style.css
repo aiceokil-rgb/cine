@@ -464,3 +464,8 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border: 0; bord
 #tab-home > .top { gap: 8px; }
 #tab-home .brand { font-size: clamp(17px, 5vw, 22px); white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; gap: 8px; }
 #tab-home .brand-logo { flex: none; }
+
+/* [KIL 1214] 탭마다 머리줄 왼쪽 위 = 채널 로고 + 제목 */
+.pg-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.pg-head .brand-logo { flex: none; }
+.pg-head .page-title { margin: 0; line-height: 1.15; }
