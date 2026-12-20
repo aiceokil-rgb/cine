@@ -63,6 +63,7 @@ const S = {
   timerMin: 0, timerEnd: 0, fading: false,
   layers: store.get('layers', {}), musicVol: store.get('musicVol', 80),
   favs: store.get('favs', []), mixes: store.get('mixes', []),
+  recent: store.get('recent', []),
   tab: 'home', musicCat: 'all', soundCat: 'all',
   sleep: store.get('sleep', { log: [], open: null }),
   sleepTimer: store.get('sleepTimer', 30),
@@ -191,12 +192,13 @@ function renderHome() {
       <span class="pick-img" style="${tr.img ? `background-image:url('${tr.img}')` : ''}"></span>
       <b>${esc(tr.title)}</b><small>${t(S.trackMode[id])}</small></div>`;
   }).join('');
+  renderWeekly();
   renderMorning();
 }
 
 // 날짜마다 같은 8곡(하루 동안 바뀌지 않게)
 function todayPicks() {
-  const ids = Object.keys(S.data.tracks);
+  const ids = MODES.flatMap((m) => (S.data.modes[m] || {}).tracks || []).filter((id) => !(S.data.tracks[id] || {}).wk);
   let seed = +new Date().toISOString().slice(0, 10).replace(/-/g, '');
   const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
   for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
@@ -209,9 +211,10 @@ function listFor(key) {
   if (key === 'all') return MODES.flatMap((m) => (S.data.modes[m] || {}).tracks || []);
   if (key === 'liked') return S.favs.filter((id) => S.data.tracks[id]);
   if (key === 'picks') return todayPicks();
+  if (key === 'week') return WK.ids.slice();
   return (S.data.modes[key] && S.data.modes[key].tracks) || [];
 }
-function listLabel(key) { return key === 'all' ? t('musicTitle') : key === 'picks' ? t('todayPicks') : t(key); }
+function listLabel(key) { return key === 'all' ? t('musicTitle') : key === 'picks' ? t('todayPicks') : key === 'week' ? t('newWeek') : t(key); }
 
 function renderMusic() {
   if (!S.data) return;
@@ -227,7 +230,7 @@ function trackRow(id, listKey) {
   const tr = S.data.tracks[id], fav = S.favs.includes(id), cur = S.cur && S.cur.id === id;
   return `<div class="row ${cur ? 'cur' : ''}" data-play="${id}" data-list="${listKey}">
     <span class="thumb" style="${tr.img ? `background-image:url('${tr.img}')` : ''}"></span>
-    <span class="row-txt"><b>${esc(tr.title)}</b><small>${esc(tr.album)} · ${t(S.trackMode[id])}</small></span>
+    <span class="row-txt"><b>${esc(tr.title)}${tr.wk && WK.ids.includes(id) && wkBadge() ? ` <em class="nv">${t('novo')}</em>` : ''}</b><small>${esc(tr.album)} · ${t(S.trackMode[id])}</small></span>
     <button class="heart ${fav ? 'on' : ''}" data-fav="${id}" aria-label="${t('like')}">${svg(HEART)}</button></div>`;
 }
 function toggleFav(id) {
@@ -325,12 +328,29 @@ function shuffle(arr) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
+// 섞되 최근 들은 곡은 뒤로(앱을 다시 열어도 기억, 기기 안에만) [1219 곡 되풀이]
+const RECENT_MAX = 30;
+function freshOrder(list) {
+  const a = shuffle(list);
+  if (a.length < 3) return a;
+  const keep = Math.min(RECENT_MAX, Math.floor(a.length / 2));
+  const rec = S.recent.slice(-keep);
+  const fresh = a.filter((id) => !rec.includes(id));
+  const old = rec.filter((id) => a.includes(id)); // 오래전에 들은 것부터
+  return fresh.concat(old);
+}
 function nextTrack() {
   if (!S.queue.length) {
-    S.queue = shuffle(S.pool || S.data.modes[S.mode].tracks);
+    S.queue = freshOrder(S.pool || S.data.modes[S.mode].tracks);
     if (S.cur && S.queue[0] === S.cur.id && S.queue.length > 1) S.queue.push(S.queue.shift());
   }
+  for (let k = S.queue.length; k > 0 && !wkPlayable(S.queue[0]); k--) S.queue.shift();   // 인터넷 없으면 안 받아 둔 주간 곡은 건너뜀
+  if (!S.queue.length) S.queue = freshOrder((S.pool || S.data.modes[S.mode].tracks).filter(wkPlayable));
   return S.data.tracks[S.queue.shift()];
+}
+function markHeard(id) {
+  S.recent = S.recent.filter((x) => x !== id).concat(id).slice(-RECENT_MAX);
+  store.set('recent', S.recent);
 }
 
 function playTrack(tr, cross, back) {
@@ -338,11 +358,18 @@ function playTrack(tr, cross, back) {
   const prev = decks[active];
   active = 1 - active;
   const a = decks[active];
-  a.src = tr.src;
-  a.currentTime = 0;
   a.volume = 0;
   S.cur = tr;
-  a.play().catch(() => {});
+  markHeard(tr.id);
+  if (tr.wk && WK.ready.has(tr.id)) {          // 받아 둔 주간 곡: 기기 안 파일로
+    const deck = active;
+    wkLocal(tr, deck).then((u) => { if (S.cur !== tr) return; a.src = u || tr.src; a.currentTime = 0; a.play().catch(() => {}); });
+  } else {
+    a.src = tr.src;
+    a.currentTime = 0;
+    a.play().catch(() => {});
+    if (tr.wk) wkSave(tr);
+  }
   fade(a, targetVol(), cross ? XFADE : 1.5);
   if (!prev.paused) fade(prev, 0, cross ? XFADE : 1, () => prev.pause());
   showTrack(tr);
@@ -427,7 +454,7 @@ function playFrom(id, listKey) {
   S.mode = S.trackMode[id] || 'relax';
   S.pool = list.length ? list : null;
   S.poolLabel = listLabel(listKey);
-  S.queue = shuffle(list.filter((x) => x !== id));
+  S.queue = freshOrder(list.filter((x) => x !== id));
   S.hist = [];
   $('#modeName').textContent = S.poolLabel;
   S.playing = true; S.ambOnly = false; S.timerFading = false;
@@ -468,7 +495,7 @@ function showTrack(tr) {
   if (tr.yt) { mv.href = tr.yt; mv.hidden = false; } else mv.hidden = true;
   updateFavBtn();
   renderMini();
-  if (NATIVE) NATIVE.track(tr.title, 'Cinema Ballad · ' + (S.poolLabel || t(S.mode)), tr.img || '');
+  if (NATIVE) NATIVE.track(tr.title, 'Cinema Ballad · ' + (S.poolLabel || t(S.mode)), tr.wk ? '' : (tr.img || ''));
   else if ('mediaSession' in navigator) {
     navigator.mediaSession.metadata = new MediaMetadata({
       title: tr.title, artist: 'Cinema Ballad · ' + (S.poolLabel || t(S.mode)), album: tr.album,
@@ -623,7 +650,7 @@ function saveAlarm() {
 // 알람 소리 고르기(미리 듣기)
 const pv = new Audio();
 function renderAlarmSounds() {
-  $('#alarmSounds').innerHTML = MODES.flatMap((m) => (S.data.modes[m] || {}).tracks || []).map((id) => {
+  $('#alarmSounds').innerHTML = MODES.flatMap((m) => (S.base || {})[m] || (S.data.modes[m] || {}).tracks || []).map((id) => {   // 알람은 앱 안 곡만(인터넷 없이 울려야 함)
     const tr = S.data.tracks[id];
     return `<div class="row ${id === S.alarm.src ? 'cur' : ''}" data-asnd="${id}">
       <span class="thumb" style="${tr.img ? `background-image:url('${tr.img}')` : ''}"><button class="pv" data-pv="${id}" aria-label="${t('play')}">${svg('<path d="M8 5l11 7-11 7z"/>')}</button></span>
@@ -891,6 +918,121 @@ window.CineApp = {
   }
 };
 
+// ---------- 매주 새 곡 [KIL 1219] ----------
+// 앱 안 56곡은 그대로 두고, Hostinger 시간표(weekly.json)대로 모드마다 매주 몇 곡을 더한다.
+// 그 주에 앱 안 곡도 같은 수만큼 돌아가며 쉰다(모드 곡 수는 그대로). 새 곡은 들을 때 기기에 받아 두고
+// 이번 주·지난주·좋아요한 곡이 아니면 지운다(최대 WK_MAX곡). 인터넷이 없으면 받아 둔 곡만 나온다.
+const WEEKLY = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !NATIVE ? 'weekly/' : 'https://duriup.com.br/media/cine/weekly/';   // 로컬 미리보기는 serve.py 가 media-weekly 를 보여 줌
+const WK_CACHE = 'cine-weekly-v1';
+const WK_MAX = 50;
+const WK = { j: null, idx: -1, left: 0, ids: [], keep: new Set(), ready: new Set(), blob: [null, null] };
+const isoToday = () => { const q = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).get('wkdate'); if (q) return q;   // 로컬 시험: ?wkdate=2027-01-05
+  const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+function wkTrack(id, m) {
+  const s = WK.j.tracks[id];
+  if (!s) return null;
+  const tr = { id, title: s.title, album: s.album, yt: s.yt, wk: true,
+    src: WEEKLY + s.src, img: s.img ? WEEKLY + s.img : null, video: s.video ? WEEKLY + s.video : null };
+  S.data.tracks[id] = tr;
+  if (m && !S.trackMode[id]) S.trackMode[id] = m;
+  return tr;
+}
+function applyWeekly(j) {
+  if (!j || !Array.isArray(j.weeks) || !j.tracks) return false;
+  if (!S.base) S.base = Object.fromEntries(MODES.map((m) => [m, ((S.data.modes[m] || {}).tracks || []).slice()]));
+  // 앞서 더한 주간 곡을 걷어 내고 다시
+  Object.keys(S.data.tracks).forEach((id) => { if (S.data.tracks[id].wk) { delete S.data.tracks[id]; delete S.trackMode[id]; } });
+  MODES.forEach((m) => { if (S.data.modes[m]) S.data.modes[m].tracks = S.base[m].slice(); });
+  WK.j = j;
+  const today = isoToday();
+  let i = -1;
+  j.weeks.forEach((w, k) => { if (w.from <= today) i = k; });
+  WK.idx = i; WK.left = i < 0 ? 0 : j.weeks.length - i; WK.ids = [];
+  WK.keep = new Set();
+  if (i >= 0) {
+    const w = j.weeks[i], pw = j.weeks[i - 1];
+    MODES.forEach((m) => {
+      const ids = ((w.modes || {})[m] || []).filter((id) => wkTrack(id, m));
+      const base = S.base[m] || [];
+      if (!ids.length || !S.data.modes[m]) return;
+      const n = Math.min(ids.length, Math.max(0, base.length - 8));
+      const st = (i * n) % Math.max(1, base.length);
+      const rest = new Set(Array.from({ length: n }, (_, k) => base[(st + k) % base.length]));
+      S.data.modes[m].tracks = ids.concat(base.filter((id) => !rest.has(id)));
+      WK.ids.push(...ids);
+    });
+    WK.ids.forEach((id) => WK.keep.add(id));
+    if (pw) MODES.forEach((m) => ((pw.modes || {})[m] || []).forEach((id) => WK.keep.add(id)));
+  }
+  // 좋아요한 주간 곡은 시간표에서 빠져도 남긴다(좋아요 목록에서 계속 들음)
+  S.favs.forEach((id) => {
+    if (S.data.tracks[id] || !j.tracks[id]) return;
+    const m = MODES.find((mm) => j.weeks.some((w) => ((w.modes || {})[mm] || []).includes(id)));
+    if (wkTrack(id, m)) WK.keep.add(id);
+  });
+  return true;
+}
+const wkBadge = () => WK.ids.length > 0 && WK.left >= 2 && !(WK.j && WK.j.badge === false);
+async function wkCleanup() {
+  if (!('caches' in window)) return;
+  try {
+    const c = await caches.open(WK_CACHE);
+    const keys = await c.keys();
+    const favs = new Set(S.favs);
+    let kept = 0;
+    WK.ready = new Set();
+    // 최근 것(뒤쪽)부터 세어 WK_MAX 를 넘으면 지운다
+    for (const req of keys.reverse()) {
+      const id = (req.url.match(/\/audio\/([^/]+)\.m4a$/) || [])[1];
+      const ok = id && WK.keep.has(id) && (kept < WK_MAX || favs.has(id));
+      if (ok) { kept++; WK.ready.add(id); } else await c.delete(req);
+    }
+  } catch {}
+}
+// 한 번 들은 주간 곡을 기기에 받아 둔다(다음엔 인터넷 없이)
+async function wkSave(tr) {
+  if (!('caches' in window) || WK.ready.has(tr.id) || !navigator.onLine) return;
+  try {
+    const c = await caches.open(WK_CACHE);
+    if (await c.match(tr.src)) { WK.ready.add(tr.id); return; }
+    const ctl = new AbortController(); setTimeout(() => ctl.abort(), 120000);
+    const r = await fetch(tr.src, { signal: ctl.signal });
+    if (r.ok) { await c.put(tr.src, r); WK.ready.add(tr.id); }
+  } catch {}
+}
+// 받아 둔 주간 곡은 기기 안 파일로 튼다(안드로이드 앱에는 sw 가 없어 직접)
+async function wkLocal(tr, deck) {
+  try {
+    const c = await caches.open(WK_CACHE);
+    const hit = await c.match(tr.src);
+    if (!hit) return null;
+    if (WK.blob[deck]) URL.revokeObjectURL(WK.blob[deck]);
+    return (WK.blob[deck] = URL.createObjectURL(await hit.blob()));
+  } catch { return null; }
+}
+const wkPlayable = (id) => { const tr = S.data.tracks[id]; return !!tr && (!tr.wk || navigator.onLine || WK.ready.has(id)); };
+async function loadWeekly() {
+  const old = store.get('weekly', null);
+  if (old) applyWeekly(old);
+  try {
+    const ctl = new AbortController(); setTimeout(() => ctl.abort(), 8000);
+    const j = await (await fetch(WEEKLY + 'weekly.json', { cache: 'no-cache', signal: ctl.signal })).json();
+    if (JSON.stringify(j) !== JSON.stringify(old)) { if (applyWeekly(j)) store.set('weekly', j); }
+  } catch {}
+  await wkCleanup();
+}
+function renderWeekly() {
+  const on = wkBadge();
+  $('#wkSec').hidden = !on;
+  if (!on) return;
+  $('#wkPicks').innerHTML = WK.ids.map((id) => {
+    const tr = S.data.tracks[id];
+    return `<div class="pick" data-play="${id}" data-list="week">
+      <span class="pick-img" style="${tr.img ? `background-image:url('${tr.img}')` : ''}"><em class="nv">${t('novo')}</em></span>
+      <b>${esc(tr.title)}</b><small>${t(S.trackMode[id])}</small></div>`;
+  }).join('');
+}
+
 // ---------- 시작 ----------
 (async function init() {
   $('#musicVol').value = S.musicVol;
@@ -903,12 +1045,14 @@ window.CineApp = {
       if (tr.video) tr.video = MEDIA + tr.video;
     });
   MODES.forEach((m) => (S.data.modes[m] ? S.data.modes[m].tracks : []).forEach((id) => (S.trackMode[id] = m)));
+  if (store.get('weekly', null)) applyWeekly(store.get('weekly', null));   // 지난번 받은 시간표로 바로(새 것은 아래에서)
   S.favs = S.favs.filter((id) => S.data.tracks[id]);
   if (S.data.channel) { $('#ytLink').href = S.data.channel; $('#ytLink').hidden = $('#ytSep').hidden = false; }
   if (NATIVE) document.body.classList.add('native');
   applyTheme(curTheme());
   applyLang();
   showTab('home');
+  loadWeekly().then(() => { if (S.tab === 'home') renderHome(); if (S.tab === 'music') renderMusic(); });
   // 공용 kit 1.4: 서로 광고 띠·의견 보내기·설치 띠(아이폰 안내 포함)·Mais 줄 목록. WhatsApp 번호는 kit 기본값(앱에 넣지 않음)
   if (window.DuriupKit) {
     let fallback = null;

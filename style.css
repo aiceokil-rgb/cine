@@ -469,3 +469,9 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border: 0; bord
 .pg-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .pg-head .brand-logo { flex: none; }
 .pg-head .page-title { margin: 0; line-height: 1.15; }
+
+/* 매주 새 곡 표 [1219] */
+.nv { display: inline-block; font-style: normal; font-size: 10px; font-weight: 800; letter-spacing: .06em; padding: 2px 7px; border-radius: 999px; background: linear-gradient(135deg, #f3d27a, #c89b3c); color: #2a1d08; vertical-align: middle; }
+.pick-img { position: relative; }
+.pick-img .nv { position: absolute; top: 8px; left: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+.sec-title .nv { margin-left: 4px; font-size: 11px; }
