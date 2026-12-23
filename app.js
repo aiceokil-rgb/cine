@@ -16,7 +16,11 @@ const PRESETS = [
   { key: 'mixSeaside', layers: { waves: 65, wind: 25 } },
   { key: 'mixFireside', layers: { fire: 60, rain: 30 } },
   { key: 'mixDeepSleep', layers: { noise: 50, delta: 40, heart: 20 } },
-  { key: 'mixFocus', layers: { pink: 40, alpha: 40, stream: 25 } }
+  { key: 'mixFocus', layers: { pink: 40, alpha: 40, stream: 25 } },
+  { key: 'mixCinema', layers: { projector: 45, vinyl: 40, window: 35 } },
+  { key: 'mixCafe', layers: { cafe: 50, window: 45 } },
+  { key: 'mixTrain', layers: { train: 60, rain: 25 } },
+  { key: 'mixCamp', layers: { tent: 55, frogs: 25, fire: 35 } }
 ];
 // 호흡: [동작, 초]
 const PATTERNS = {
@@ -42,7 +46,31 @@ const ICONS = {
   heart: '<path d="M3 12h4l2-4.5 3 9 2.2-4.5H21"/>',
   delta: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><text x="12" y="19" font-size="7" text-anchor="middle" stroke="none" fill="currentColor">δ</text>',
   theta: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><text x="12" y="19" font-size="7" text-anchor="middle" stroke="none" fill="currentColor">θ</text>',
-  alpha: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><text x="12" y="19" font-size="7" text-anchor="middle" stroke="none" fill="currentColor">α</text>'
+  alpha: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><text x="12" y="19" font-size="7" text-anchor="middle" stroke="none" fill="currentColor">α</text>',
+  thunder: '<path d="M7 13a4 4 0 0 1 .4-8 5 5 0 0 1 9.6 1.5A3.3 3.3 0 0 1 17 13"/><path d="M12.5 10l-3 5h4l-2.5 5"/><path d="M6.5 16l-1 2.5M17.5 16l-1 2.5"/>',
+  tent: '<path d="M3 20L12 8l9 12zM12 8v0M9.5 20l2.5-5 2.5 5"/><path d="M6 3l-1 2.5M12 2l-1 2.5M18 3l-1 2.5"/>',
+  carrain: '<path d="M4 18v-4l2-5h12l2 5v4zM4 14h16"/><circle cx="7.5" cy="18" r="1.6"/><circle cx="16.5" cy="18" r="1.6"/><path d="M7 3L6 5.5M12 3l-1 2.5M17 3l-1 2.5"/>',
+  window: '<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M12 3v18M4 12h16M7.5 6v2M16 6.5v2M8.5 15v2.5M16.5 15v2"/>',
+  birds: '<path d="M4 13c0-4 3-7 7-7 2.5 0 4 1.5 4.5 3.5L20 11l-4.5 1.5C15 16 12 18 9 18H4l3-2.5C5 15 4 14 4 13z"/><circle cx="12" cy="9.5" r=".6"/><path d="M9 18v3M12 17.5V21"/>',
+  frogs: '<path d="M4 14c0-4 3.5-6 8-6s8 2 8 6-3.5 5.5-8 5.5S4 18 4 14z"/><circle cx="7.5" cy="7.5" r="2.3"/><circle cx="16.5" cy="7.5" r="2.3"/><path d="M8 14.5c2.4 1.8 5.6 1.8 8 0"/>',
+  cicada: '<path d="M12 5c1.8 0 3 1.4 3 3.5v7c0 2.5-1.2 4.5-3 4.5s-3-2-3-4.5v-7C9 6.4 10.2 5 12 5z"/><path d="M9 10c-3 2-4.5 5.5-4 9 2-.8 3.5-2 4.5-4M15 10c3 2 4.5 5.5 4 9-2-.8-3.5-2-4.5-4M10.5 5L9 2.500M13.5 5L15 2.5"/>',
+  blizzard: '<path d="M12 3v18M4.2 7.500l15.6 9M19.8 7.500l-15.6 9"/><path d="M9.5 4.500L12 7l2.5-2.500M9.5 19.500L12 17l2.5 2.5"/>',
+  waterfall: '<path d="M3 5h6v11M21 5h-6v11M12 5v9M9 5h6"/><path d="M3 19c1.5-1.5 3-1.5 4.5 0s3 1.5 4.5 0 3-1.5 4.5 0 3 1.5 4.5 0"/>',
+  undersea: '<path d="M3 13c3-5 9-6 13-2l4-3v10l-4-3c-4 4-10 3-13-2z"/><circle cx="7.5" cy="12" r=".7"/><circle cx="6" cy="5.5" r="1.2"/><circle cx="10" cy="3.5" r=".8"/>',
+  harbor: '<path d="M3 16h18l-2.5 4h-13zM11 16V3l7 10h-7M8.5 13V7L5 13z"/>',
+  cafe: '<path d="M5 9h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 10.500h1.500a2.5 2.5 0 0 1 0 5H17"/><path d="M8.5 6c0-1.5 1-1.5 1-3M12.5 6c0-1.5 1-1.5 1-3"/>',
+  train: '<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M12 3v8M8 21l2-4M16 21l-2-4"/><circle cx="8.5" cy="14" r=".7"/><circle cx="15.5" cy="14" r=".7"/>',
+  plane: '<path d="M12 2.500c1 0 1.5 1.2 1.5 2.500v4.500l7 4.500v2l-7-2v4l2 1.500V21L12 20l-3.5 1v-1.500l2-1.500v-4l-7 2v-2l7-4.500V5c0-1.3.5-2.5 1.5-2.500z"/>',
+  city: '<path d="M3 21V10h5v11M8 21V4h7v17M15 21v-9h6v9M2 21h20"/><path d="M11 8h1M11 12h1M11 16h1M18 15.500h.500M5.5 13.500H6"/>',
+  library: '<path d="M12 6c-2-1.5-5-2-8-1.500V18c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.500V4.500C17 4 14 4.5 12 6zM12 6v13.5"/>',
+  projector: '<circle cx="8" cy="6.5" r="3.5"/><circle cx="15.5" cy="7.5" r="2.5"/><rect x="4" y="11" width="12" height="7" rx="1.5"/><path d="M16 13.500l5-2v6l-5-2M7 18l-1.5 3M13 18l1.5 3"/>',
+  vinyl: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r=".6"/><path d="M6.5 12A5.5 5.5 0 0 1 12 6.500M17.5 12a5.5 5.5 0 0 1-5.5 5.5"/>',
+  typewriter: '<path d="M7 10V3h10v7M4 10h16v3H4zM5 13l-1.5 7h17L19 13"/><path d="M9.5 6h5M8 16h0M11 16h0M14 16h0M17 16h0M9 18.300h6"/>',
+  keys: '<rect x="2.5" y="6.5" width="19" height="11" rx="2"/><path d="M6 10h0M9 10h0M12 10h0M15 10h0M18 10h0M7.5 14h9"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2M12 3.500V5M12 19v1.500M3.5 12H5M19 12h1.5"/>',
+  cat: '<path d="M5 10V4l4 3h6l4-3v6a7.5 7.5 0 0 1-14 0z"/><path d="M5 10c0 5 3 9 7 9s7-4 7-9"/><path d="M9 11.500h0M15 11.500h0M11 14.500l1 .8 1-.800M2.5 13l3 .500M21.5 13l-3 .5"/>',
+  chimes: '<path d="M5 6h14M12 3v3M7 6v8M10.3 6v11M13.7 6v9M17 6v7"/><circle cx="12" cy="20" r="1.3"/>',
+  bowl: '<path d="M4 11h16c0 5-3.5 8-8 8s-8-3-8-8zM9 21h6"/><path d="M8 7c0-1.5 1-1.5 1-3M12 7c0-1.5 1-1.5 1-3M16 7c0-1.5 1-1.5 1-3"/>'
 };
 const svg = (inner, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24">${inner}</svg>`;
 const HEART = '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>';
@@ -67,8 +95,13 @@ const S = {
   tab: 'home', musicCat: 'all', soundCat: 'all',
   sleep: store.get('sleep', { log: [], open: null }),
   sleepTimer: store.get('sleepTimer', 30),
+  bed: store.get('bed', { on: false, h: 22, m: 30 }),
   alarm: store.get('alarm', { on: false, h: 7, m: 0, src: null, fade: 60, snooze: true })
 };
+
+// 아이폰·아이패드: 웹이 소리 크기를 못 바꾸고(volume 늘 1), 누르지 않은 오디오는 저절로 못 튼다
+// → 오디오 하나로 이어 틀고(겹침 없음), 음악 크기 막대는 숨김(폰 음량 단추) [1222 아이폰 점검]
+const IOS = !NATIVE && (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 
 function detectLang() {
   const l = (navigator.language || 'pt').slice(0, 2).toLowerCase();
@@ -154,14 +187,14 @@ function applyTheme(m) {
 }
 const openHow = () => { $('#howSheet').hidden = false; };
 const setLang = (code) => { S.lang = code; store.set('lang', S.lang); applyLang(); };
-const MAIS_SETTINGS = [
+const MAIS_SETTINGS = !NATIVE ? [] : [   // 알람은 안드로이드 앱에서만 — 웹판에는 알람 자리를 모두 뺌 [기획부 1222]
   { icon: '⏰', label: { pt: 'Alarme', es: 'Alarma', en: 'Alarm', ko: '알람', zh: '闹钟' },
     onClick: () => { showTab('sleep'); $('#alarmCard').scrollIntoView({ behavior: 'smooth' }); } }
 ];
 // 앱 소개 페이지 — 꼬리표: 웹 cine-mais / 안드로이드 cine-app (kit README 꼬리표 표, 1205 고침)
 const ABOUT_URL = 'https://duriup.com.br/apps/cine-sound/?src=' + (NATIVE ? 'cine-app' : 'cine-mais');
 function renderInfo() {
-  $('#howList').innerHTML = [1, 2, 3, 4, 5].map((i) => `<li>${esc(t('how' + i))}</li>`).join('');
+  $('#howList').innerHTML = [1, 2, 3, 4, 5].map((i) => `<li>${esc(t((NATIVE ? 'how' : i > 3 ? 'howWeb' : 'how') + i))}</li>`).join('');
   if (S.data && S.data.channel) $('#subLink').href = S.data.channel + '?sub_confirmation=1';
 }
 
@@ -183,7 +216,7 @@ function renderHome() {
   const a = S.alarm;
   $('#quick').innerHTML = `
     <button class="tile" data-go="breath">${svg('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/>')}<b>${t('breath')}</b><small>${t('breathSub')}</small></button>
-    <button class="tile" data-go="alarm">${svg('<circle cx="12" cy="13" r="7"/><path d="M12 9v4l2.5 2M5 4L3 6M19 4l2 2"/>')}<b>${t('alarm')}</b><small>${a.on ? clockMin(a.h * 60 + a.m) : t('alarmOff')}</small></button>
+    ${!NATIVE ? '' : `<button class="tile" data-go="alarm">${svg('<circle cx="12" cy="13" r="7"/><path d="M12 9v4l2.5 2M5 4L3 6M19 4l2 2"/>')}<b>${t('alarm')}</b><small>${a.on ? clockMin(a.h * 60 + a.m) : t('alarmOff')}</small></button>`}
     <button class="tile" data-go="mixes">${svg(ICONS.rain)}<b>${t('mixes')}</b><small>${PRESETS.length + S.mixes.length}</small></button>`;
 
   $('#picks').innerHTML = todayPicks().map((id) => {
@@ -254,9 +287,10 @@ function renderSounds() {
   $('#mixList').hidden = !mixes;
   $('#brainHint').hidden = S.soundCat !== 'brain';
   if (mixes) renderMixes();
-  else $('#soundGrid').innerHTML = Ambient.sounds.filter((s) => S.soundCat === 'all' || s.cat === S.soundCat).map((s) => {
+  else $('#soundGrid').innerHTML = Ambient.sounds.filter((s) => S.soundCat === 'all' || s.cat === S.soundCat).map((s, i, a) => {
     const on = (S.layers[s.id] || 0) > 0;
-    return `<button class="plaque ${on ? 'on' : ''}" data-snd="${s.id}">
+    const head = S.soundCat === 'all' && (!i || a[i - 1].cat !== s.cat) ? `<h3 class="pl-head">${t(s.cat === 'noise' ? 'noiseCat' : s.cat)}</h3>` : '';
+    return `${head}<button class="plaque ${on ? 'on' : ''}" data-snd="${s.id}">
       <span class="pl-ic">${svg(ICONS[s.id])}</span><span class="pl-name">${t(s.id)}</span>
       ${s.cat === 'brain' ? `<small>${t(s.id + 'Sub')}</small>` : ''}</button>`;
   }).join('');
@@ -275,12 +309,16 @@ function sliderRows(names) {
     <input type="range" min="0" max="100" value="${S.layers[n] || 0}" data-layer="${n}"></label>`).join('');
 }
 function renderActivePanel() {
-  const names = activeNames();
+  // 켜진 소리 판은 목록 위에. 아래쪽 소리를 누를 때 목록이 밀려 손가락 밑이 바뀌지 않게 그만큼 따라 내린다 [1223]
+  const names = activeNames(), el = $('#activePanel'), y = window.scrollY;
+  const top = () => (S.soundCat === 'mixes' ? $('#mixList') : $('#soundGrid')).getBoundingClientRect().top + window.scrollY, was = top();
+  el.hidden = !names.length;
   $('#activePanel').innerHTML = names.length ? `
     <p class="mixer-title">${t('activeSounds')}</p>
     <div class="layers">${sliderRows(names)}</div>
     <div class="sheet-row end"><button class="chip" id="clearSounds">${t('clearAll')}</button><button class="chip on" id="saveMixBtn">${t('saveMix')}</button></div>`
-    : `<p class="hint">${t('noActive')}</p>`;
+    : '';
+  if (S.tab === 'sounds' && y > 60 && top() !== was) window.scrollTo(0, Math.max(0, y + top() - was));
 }
 function toggleSound(n) {
   S.layers[n] = (S.layers[n] || 0) > 0 ? 0 : 55;
@@ -293,6 +331,7 @@ function applyMix(layers) {
 // 소리를 켜고 끌 때: 음악이 멈춰 있으면 소리만 튼다
 function layersChanged() {
   store.set('layers', S.layers);
+  if (S.bed.on) saveBed();   // 알림 글에 어젯밤 소리 이름이 들어간다
   if (anyLayer()) {
     if (!S.playing) S.ambOnly = true;
     Ambient.resume(); Ambient.fadeTo(1, 0.6);
@@ -345,7 +384,10 @@ function nextTrack() {
     if (S.cur && S.queue[0] === S.cur.id && S.queue.length > 1) S.queue.push(S.queue.shift());
   }
   for (let k = S.queue.length; k > 0 && !wkPlayable(S.queue[0]); k--) S.queue.shift();   // 인터넷 없으면 안 받아 둔 주간 곡은 건너뜀
-  if (!S.queue.length) S.queue = freshOrder((S.pool || S.data.modes[S.mode].tracks).filter(wkPlayable));
+  if (!S.queue.length) {
+    const all = S.pool || S.data.modes[S.mode].tracks, ok = all.filter(wkPlayable);
+    S.queue = freshOrder(ok.length ? ok : all);
+  }
   return S.data.tracks[S.queue.shift()];
 }
 function markHeard(id) {
@@ -356,13 +398,14 @@ function markHeard(id) {
 function playTrack(tr, cross, back) {
   if (S.cur && !back && S.cur.id !== tr.id) { S.hist.push(S.cur.id); if (S.hist.length > 50) S.hist.shift(); }
   const prev = decks[active];
-  active = 1 - active;
+  if (!IOS) active = 1 - active;
   const a = decks[active];
-  a.volume = 0;
+  if (IOS) S.swap = Date.now(); else a.volume = 0;
   S.cur = tr;
   markHeard(tr.id);
-  if (tr.wk && WK.ready.has(tr.id)) {          // 받아 둔 주간 곡: 기기 안 파일로
+  if (tr.wk ? WK.ready.has(tr.id) : DL.has(tr.id)) {          // 받아 둔 곡: 기기 안 파일로
     const deck = active;
+    if (IOS && !a.src) { a.src = tr.src; a.play().catch(() => {}); }   // 첫 누름 안에서 바로 틀어 두어야 뒤이은 재생이 허락된다
     wkLocal(tr, deck).then((u) => { if (S.cur !== tr) return; a.src = u || tr.src; a.currentTime = 0; a.play().catch(() => {}); });
   } else {
     a.src = tr.src;
@@ -370,14 +413,14 @@ function playTrack(tr, cross, back) {
     a.play().catch(() => {});
     if (tr.wk) wkSave(tr);
   }
-  fade(a, targetVol(), cross ? XFADE : 1.5);
-  if (!prev.paused) fade(prev, 0, cross ? XFADE : 1, () => prev.pause());
+  if (!IOS) fade(a, targetVol(), cross ? XFADE : 1.5);
+  if (!IOS && !prev.paused) fade(prev, 0, cross ? XFADE : 1, () => prev.pause());
   showTrack(tr);
 }
 
 function onTick() {
   const a = decks[active];
-  if (S.playing && !S.fading && a.duration && a.currentTime > a.duration - XFADE) {
+  if (!IOS && S.playing && !S.fading && a.duration && a.currentTime > a.duration - XFADE) {
     S.fading = true;
     playTrack(nextTrack(), true);
     setTimeout(() => (S.fading = false), (XFADE + 1) * 1000);
@@ -386,20 +429,41 @@ function onTick() {
     const left = S.timerEnd - Date.now();
     if (left <= 60000 && left > 0 && !S.timerFading) {
       S.timerFading = true;
-      fade(decks[active], 0, left / 1000);
+      if (!IOS) fade(decks[active], 0, left / 1000);
       Ambient.fadeTo(0, left / 1000);
     }
-    if (left <= 0) { stopAll(); toast(t('timerEnd')); S.timerMin = 0; S.timerEnd = 0; updateTimerLabel(); renderTimerOpts(); }
+    // 아이폰은 음악을 서서히 줄일 수 없다 → 뚝 끊지 않고 지금 곡이 끝나면 멈춘다(아래 ended)
+    if (left <= 0) { if (!IOS || !S.playing) timerDone(); else updateTimerLabel(); }
     else updateTimerLabel();
   }
 }
+function timerDone() { stopAll(); toast(t('timerEnd')); S.timerMin = 0; S.timerEnd = 0; updateTimerLabel(); renderTimerOpts(); }
 setInterval(onTick, 500);
-decks.forEach((a) => a.addEventListener('ended', () => { if (a === decks[active] && S.playing && !S.fading) playTrack(nextTrack(), false); }));
+decks.forEach((a) => a.addEventListener('ended', () => {
+  if (a !== decks[active] || !S.playing || S.fading) return;
+  if (IOS && S.timerEnd && S.timerEnd <= Date.now()) return timerDone();
+  playTrack(nextTrack(), false);
+}));
+// 곡을 못 읽음: 다른 곡으로 넘어가되, 세 번 이어 실패하면 멈춘다(인터넷이 끊겼을 때 끝없이 넘기지 않게)
+let errRun = 0;
+decks.forEach((a) => a.addEventListener('playing', () => { errRun = 0; }));
 decks.forEach((a) => a.addEventListener('error', () => {
-  if (a !== decks[active] || !S.playing) return;
-  if (!navigator.onLine) toast(t('offline'));
+  if (a !== decks[active] || !S.playing || !a.getAttribute('src')) return;
+  if (!navigator.onLine || errRun >= 2) toast(t('offline'));
+  if (++errRun >= 3) { errRun = 0; return stopAll(); }
   setTimeout(() => S.playing && playTrack(nextTrack(), false), 1500);
 }));
+// 아이폰: 전화·시리·다른 앱 소리가 음악을 멈추면 화면도 멈춤으로(눌러서 다시 틀 수 있게)
+if (IOS) decks.forEach((a) => a.addEventListener('pause', () => setTimeout(() => {
+  if (S.playing && a.paused && !a.ended && !a.error && Date.now() - (S.swap || 0) > 3000) stopAll();
+}, 600)));
+// 소리 파일을 못 받음(인터넷 없음 등): 그 소리만 끄고 알린다
+Ambient.onFail((n) => {
+  if (!(S.layers[n] > 0)) return;
+  S.layers[n] = 0; layersChanged();
+  toast(t(navigator.onLine ? 'dlFail' : 'sndOffline'));
+});
+if (IOS) Ambient.onStop(() => { if (S.ambOnly && !S.playing) stopAll(); });
 
 function start() {
   S.timerFading = false;
@@ -409,7 +473,7 @@ function start() {
   if (S.mode) {
     S.playing = true;
     const a = decks[active];
-    if (S.cur && a.src && a.currentTime > 0) { a.play().catch(() => {}); fade(a, targetVol(), 1.5); }
+    if (S.cur && a.src && a.currentTime > 0) { a.play().catch(() => {}); if (!IOS) fade(a, targetVol(), 1.5); }
     else playTrack(nextTrack(), false);
   } else S.ambOnly = anyLayer();
   setPlayingUI();
@@ -417,7 +481,7 @@ function start() {
 function stopAll() {
   S.playing = false;
   S.ambOnly = false;
-  decks.forEach((a) => fade(a, 0, 1, () => a.pause()));
+  if (IOS) decks[active].pause(); else decks.forEach((a) => fade(a, 0, 1, () => a.pause()));
   Ambient.fadeTo(0, 1);
   setTimeout(() => !isActive() && Ambient.suspend(), 1200);
   setPlayingUI();
@@ -463,20 +527,27 @@ function playFrom(id, listKey) {
   setPlayingUI();
   openPlayer();
 }
+let backY = 0;   // 재생 화면을 닫으면 보던 자리로
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';   // 뒤로 갈 때 브라우저가 맨 위로 되돌리지 않게
 function openPlayer() {
+  const wasHidden = $('#player').hidden;
+  if (wasHidden) backY = window.scrollY;
   $('#player').hidden = false;
   playVid();
   document.body.classList.add('in-player');
+  if (wasHidden) window.scrollTo(0, 0);   // 밀린 채 열리면 맨 위 뒤로 단추가 안 보인다(아이폰엔 뒤로 버튼이 없음) [실측 1222]
   renderPlayerLayers();
   renderMini();
   updateDlBtn();
 }
 function closePlayer() {
+  const wasOpen = document.body.classList.contains('in-player');   // 폰 뒤로(kit)는 화면을 먼저 숨기고 부른다
   $('#player').hidden = true;
   $('#screenVid').pause();
   document.body.classList.remove('in-player');
   renderMini();
   if (S.tab === 'music') renderMusic();
+  if (wasOpen) window.scrollTo(0, backY);
 }
 
 function showTrack(tr) {
@@ -550,6 +621,7 @@ function renderTimerOpts() {
 function setTimer(m) {
   S.timerMin = m;
   S.timerEnd = m ? Date.now() + m * 60000 : 0;
+  if (S.timerFading && isActive()) { Ambient.fadeTo(1, 1); if (!IOS && S.playing) fade(decks[active], targetVol(), 1); }   // 줄어드는 중에 시간을 늘리면 소리를 되돌린다
   S.timerFading = false;
   updateTimerLabel();
   renderTimerOpts();
@@ -596,7 +668,63 @@ function checkWake() {
   }
 }
 
+// ---------- 잠잘 시간 알림 [KIL 1223] ----------
+// 안드로이드 앱: 정한 시각에 알림(BedReminder). 웹판: 웹은 정한 시각에 알릴 수 없어 폰 달력에 매일 일정으로 넣는다.
+const BED_TIMES = ['21:00', '21:30', '22:00', '22:30', '23:00', '23:30', '00:00', '00:30', '01:00'];   // cal/ 의 달력 파일과 같게(작업/make_cal.py)
+const bedTime = () => `${String(S.bed.h).padStart(2, '0')}:${String(S.bed.m).padStart(2, '0')}`;
+const ANDROID_WEB = !NATIVE && /Android/.test(navigator.userAgent);
+function bedMsgs() {
+  const on = activeNames().filter((n) => !['delta', 'theta', 'alpha'].includes(n)).slice(0, 3).map((n) => t(n)).join(' + ');
+  const m = S.sleepTimer;
+  return [
+    [t('bedN1'), on ? t('bedN1b', { s: on }) : t('bedN1c')],
+    [t('bedN2'), t(m ? 'bedN2b' : 'bedN2c')],
+    [t('bedN3'), m ? t('bedN3b', { n: m }) : t('bedN3c')]
+  ];
+}
+function saveBed() {
+  store.set('bed', S.bed);
+  if (NATIVE && NATIVE.setBed) NATIVE.setBed(JSON.stringify({ on: S.bed.on, h: S.bed.h, m: S.bed.m, channel: t('bed'), msgs: bedMsgs() }));
+}
+// 안드로이드 크롬은 달력 파일을 잘 못 열어 구글 캘린더 새 일정 화면으로, 나머지(아이폰·PC)는 달력 파일로
+function bedCalUrl() {
+  const hm = bedTime().replace(':', '');
+  if (!ANDROID_WEB) return `cal/${S.lang}-${hm}.ics`;
+  const d = new Date(); d.setHours(S.bed.h, S.bed.m, 0, 0); if (d < new Date()) d.setDate(d.getDate() + 1);
+  const f = (x) => `${x.getFullYear()}${String(x.getMonth() + 1).padStart(2, '0')}${String(x.getDate()).padStart(2, '0')}T${String(x.getHours()).padStart(2, '0')}${String(x.getMinutes()).padStart(2, '0')}00`;
+  const q = { action: 'TEMPLATE', text: t('bedCalTitle'), dates: `${f(d)}/${f(new Date(+d + 15 * 60000))}`, recur: 'RRULE:FREQ=DAILY',
+    details: `${t('bedCalText')} https://cine.duriup.com.br/?go=sono&src=agenda` };
+  try { q.ctz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch {}
+  return 'https://calendar.google.com/calendar/render?' + new URLSearchParams(q);
+}
+function renderBed() {
+  const blocked = NATIVE && S.bed.on && NATIVE.bedAllowed && !NATIVE.bedAllowed();
+  $('#bedCard').innerHTML = NATIVE ? `
+    <div class="row-between"><p class="card-title">${t('bed')}</p>
+      <label class="switch"><input type="checkbox" id="bedOn" ${S.bed.on ? 'checked' : ''}><span></span></label></div>
+    <p class="muted small">${t('bedSub')}</p>
+    <input type="time" id="bedTime" class="time-in" value="${bedTime()}">
+    ${blocked ? `<div class="warn"><span>${t('bedNeed')}</span><button class="chip on" id="bedAllowBtn">${t('allow')}</button></div>` : ''}`
+    : `<p class="card-title">${t('bed')}</p>
+    <p class="muted small">${t('bedSubWeb')}</p>
+    <div class="cats bed-times">${BED_TIMES.map((x) => `<button class="chip ${x === bedTime() ? 'on' : ''}" data-bed="${x}">${x}</button>`).join('')}</div>
+    <a class="btn-gold" id="bedCal" href="${esc(bedCalUrl())}" target="_blank" rel="noopener">${t('bedAdd')}</a>
+    ${ANDROID_WEB ? `<p class="muted small">${t('bedCheck')}</p>` : ''}`;
+}
+// 알림이나 달력 일정을 눌러 들어옴 → 수면 탭
+function checkBed() {
+  if (!NATIVE || !NATIVE.takeBed || !NATIVE.takeBed()) return false;
+  closeBreath(); closePlayer(); showTab('sleep'); window.scrollTo(0, 0);
+  return true;
+}
+
 function renderMorning() {
+  // 처음 수면 기록이 생긴 뒤 한 번만: 매일 알려 드릴까요?
+  if (sleepState() !== 'ask' && S.sleep.log.length && !S.bed.on && !store.get('bedAsked', false)) {
+    $('#morningCard').innerHTML = `<div class="card ask"><p>${t('bedAsk')}</p>
+      <div class="sheet-row end"><button class="chip" id="bedNo">${t('no')}</button><button class="chip on" id="bedYes">${t('bedYes')}</button></div></div>`;
+    return;
+  }
   $('#morningCard').innerHTML = sleepState() === 'ask' ? `<div class="card ask">
       <p>${t('morningAsk')}</p>
       <div class="sheet-row end"><button class="chip" id="askNo">${t('no')}</button><button class="chip on" id="askYes">${t('yes')}</button></div></div>` : '';
@@ -604,21 +732,24 @@ function renderMorning() {
 
 function renderSleep() {
   const st = sleepState(), a = S.alarm;
-  const alarmLine = a.on ? t('alarmAt', { t: clockMin(a.h * 60 + a.m) }) : t('alarmOff');
+  const alarmLine = !NATIVE ? '' : a.on ? t('alarmAt', { t: clockMin(a.h * 60 + a.m) }) : t('alarmOff');
   $('#sleepNow').innerHTML = st ? `
       <p class="big-moon">${svg(MOON)}</p>
       <p class="sleep-since">${t('sleepingSince', { t: clock(S.sleep.open) })}</p>
-      <p class="muted">${alarmLine}</p>
+      ${alarmLine && `<p class="muted">${alarmLine}</p>`}
       <button class="btn-gold" id="wokeBtn">${t('wokeUp')}</button>`
     : `<button class="btn-gold" id="startSleepBtn">${svg(MOON)} ${t('startSleep')}</button>
       <p class="label">${t('sleepTimer')}</p>
       <div class="sheet-row">${SLEEP_TIMER_OPTS.map((m) => `<button class="chip ${m === S.sleepTimer ? 'on' : ''}" data-stimer="${m}">${m ? m + ' ' + t('min') : t('off')}</button>`).join('')}</div>
-      <p class="muted small">${alarmLine}${anyLayer() ? ' · ' + activeNames().map((n) => t(n)).join(' · ') : ''}</p>`;
+      <p class="muted small">${[alarmLine].concat(activeNames().map((n) => t(n))).filter(Boolean).join(' · ')}</p>`;
+  renderBed();
   renderAlarm();
   renderStats();
 }
 
 function renderAlarm() {
+  $('#alarmCard').hidden = !NATIVE;
+  if (!NATIVE) return;
   const a = S.alarm;
   if (!a.src && S.data && S.data.modes.relax) a.src = S.data.modes.relax.tracks[0];
   const tr = S.data && S.data.tracks[a.src];
@@ -626,14 +757,13 @@ function renderAlarm() {
   const hh = String(a.h).padStart(2, '0'), mm = String(a.m).padStart(2, '0');
   $('#alarmCard').innerHTML = `
     <div class="row-between"><p class="card-title">${t('alarm')}</p>
-      <label class="switch"><input type="checkbox" id="alarmOn" ${a.on ? 'checked' : ''} ${NATIVE ? '' : 'disabled'}><span></span></label></div>
-    <input type="time" id="alarmTime" class="time-in" value="${hh}:${mm}" ${NATIVE ? '' : 'disabled'}>
+      <label class="switch"><input type="checkbox" id="alarmOn" ${a.on ? 'checked' : ''}><span></span></label></div>
+    <input type="time" id="alarmTime" class="time-in" value="${hh}:${mm}">
     ${a.on && info && !info.exact ? `<div class="warn"><span>${t('exactNeed')}</span><button class="chip on" id="exactBtn">${t('allow')}</button></div>` : ''}
     ${a.on && info && info.full === false ? `<div class="warn"><span>${t('fullNeed')}</span><button class="chip on" id="fullBtn">${t('allow')}</button></div>` : ''}
     <button class="set-row" id="alarmSoundBtn"><span>${t('alarmSound')}</span><span class="muted">${tr ? esc(tr.title) : ''} ›</span></button>
     <div class="set-row"><span>${t('fadeIn')}</span><span class="chips-sm">${FADE_OPTS.map((s) => `<button class="chip ${s === a.fade ? 'on' : ''}" data-fade="${s}">${secLabel(s)}</button>`).join('')}</span></div>
-    <label class="set-row"><span>${t('snooze')}</span><span class="switch"><input type="checkbox" id="snoozeOn" ${a.snooze ? 'checked' : ''}><span></span></span></label>
-    ${NATIVE ? '' : `<p class="hint">${t('alarmWebOnly')}</p>`}`;
+    <label class="set-row"><span>${t('snooze')}</span><span class="switch"><input type="checkbox" id="snoozeOn" ${a.snooze ? 'checked' : ''}><span></span></span></label>`;
 }
 function saveAlarm() {
   store.set('alarm', S.alarm);
@@ -676,7 +806,7 @@ function renderStats() {
       <div class="arc-mid"><b>${dur(m)}</b></div>
       <span class="arc-l">${svg(MOON)}${clock(last.s)}</span>
       <span class="arc-r">${svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>')}${clock(last.e)}</span></div>`;
-  } else html += `<p class="hint">${t('noRecord')}</p>`;
+  } else html += `<p class="hint">${t(NATIVE ? 'noRecord' : 'noRecordWeb')}</p>`;
 
   // 지난 7일(일어난 날 기준)
   const days = [], now = new Date();
@@ -786,12 +916,24 @@ async function download() {
         if (!r.ok) throw new Error(r.status);
         await c.put(src, r);
       }
+      if (S.data.tracks[id].img) fetch(S.data.tracks[id].img).catch(() => {});   // 그림도 sw 가 담아 둔다
       toast(`${t('downloading')} ${++n}/${ids.length}`, true);
     }
     toast(t('downloaded'));
   } catch (e) { toast(t('dlFail')); }
   btn.classList.remove('busy');
+  await loadDL();
   updateDlBtn();
+}
+// 받아 둔 곡 목록(인터넷 없을 때는 이 곡들만 틀고, 기기 안 파일로 바로 튼다) [1222]
+const DL = new Set();
+async function loadDL() {
+  if (NATIVE || !('caches' in window)) return;
+  try {
+    const c = await caches.open(AUDIO_CACHE), have = new Set((await c.keys()).map((r) => r.url));
+    DL.clear();
+    Object.values(S.data.tracks).forEach((tr) => { if (!tr.wk && have.has(new URL(tr.src, location.href).href)) DL.add(tr.id); });
+  } catch {}
 }
 
 // ---------- 알림 ----------
@@ -826,8 +968,9 @@ document.addEventListener('click', (e) => {
   if (d.mcat) { S.musicCat = d.mcat; return renderMusic(); }
   if (d.scat) { S.soundCat = d.scat; return renderSounds(); }
   if (d.snd) return toggleSound(d.snd);
-  if (d.stimer !== undefined) { S.sleepTimer = +d.stimer; store.set('sleepTimer', S.sleepTimer); return renderSleep(); }
+  if (d.stimer !== undefined) { S.sleepTimer = +d.stimer; store.set('sleepTimer', S.sleepTimer); if (S.bed.on) saveBed(); return renderSleep(); }
   if (d.fade) { S.alarm.fade = +d.fade; return saveAlarm(); }
+  if (d.bed) { [S.bed.h, S.bed.m] = d.bed.split(':').map(Number); saveBed(); return renderBed(); }
   if (d.bpat) { B.pat = d.bpat; store.set('breathPat', B.pat); return renderBreathSetup(); }
   if (d.bmin) { B.min = +d.bmin; store.set('breathMin', B.min); return renderBreathSetup(); }
   if (d.go === 'breath') return openBreath();
@@ -855,6 +998,12 @@ document.addEventListener('click', (e) => {
       break;
     }
     case 'startSleepBtn': startSleep(); break;
+    case 'bedAllowBtn': NATIVE.openNotifSettings(); break;
+    case 'bedNo': store.set('bedAsked', true); renderMorning(); break;
+    case 'bedYes':
+      store.set('bedAsked', true);
+      if (NATIVE) { S.bed.on = true; saveBed(); NATIVE.askNotifications && NATIVE.askNotifications(); }
+      renderMorning(); showTab('sleep'); $('#bedCard').scrollIntoView({ behavior: 'smooth', block: 'center' }); break;
     case 'wokeBtn': case 'askYes': closeSleep(Date.now()); break;
     case 'askNo': S.sleep.open = null; saveSleep(); renderMorning(); break;
     case 'alarmSoundBtn': renderAlarmSounds(); $('#alarmSoundSheet').hidden = false; break;
@@ -884,6 +1033,11 @@ document.addEventListener('input', (e) => {
 document.addEventListener('change', (e) => {
   const el = e.target;
   if (el.dataset.layer) { if (+el.value === 0) layersChanged(); }   // 0 으로 내리면 켜진 소리 목록에서 뺀다
+  else if (el.id === 'bedOn') { S.bed.on = el.checked; store.set('bedAsked', true); saveBed(); if (S.bed.on && NATIVE.askNotifications) NATIVE.askNotifications(); renderBed(); }
+  else if (el.id === 'bedTime' && el.value) {
+    const was = S.bed.on; [S.bed.h, S.bed.m] = el.value.split(':').map(Number); S.bed.on = true; store.set('bedAsked', true); saveBed();
+    if (!was && NATIVE.askNotifications) NATIVE.askNotifications(); renderBed();
+  }
   else if (el.id === 'alarmOn') { S.alarm.on = el.checked; saveAlarm(); }
   else if (el.id === 'snoozeOn') { S.alarm.snooze = el.checked; saveAlarm(); }
   else if (el.id === 'alarmTime' && el.value) {
@@ -911,7 +1065,7 @@ window.CineApp = {
   },
   resume() {
     if (!S.data) return;
-    checkWake();
+    checkWake(); checkBed();
     $('#greet').textContent = t(partOfDay());
     renderMorning();
     if (S.tab === 'sleep') renderSleep();
@@ -1003,14 +1157,14 @@ async function wkSave(tr) {
 // 받아 둔 주간 곡은 기기 안 파일로 튼다(안드로이드 앱에는 sw 가 없어 직접)
 async function wkLocal(tr, deck) {
   try {
-    const c = await caches.open(WK_CACHE);
+    const c = await caches.open(tr.wk ? WK_CACHE : AUDIO_CACHE);
     const hit = await c.match(tr.src);
     if (!hit) return null;
     if (WK.blob[deck]) URL.revokeObjectURL(WK.blob[deck]);
     return (WK.blob[deck] = URL.createObjectURL(await hit.blob()));
   } catch { return null; }
 }
-const wkPlayable = (id) => { const tr = S.data.tracks[id]; return !!tr && (!tr.wk || navigator.onLine || WK.ready.has(id)); };
+const wkPlayable = (id) => { const tr = S.data.tracks[id]; return !!tr && (!!NATIVE && !tr.wk || navigator.onLine || WK.ready.has(id) || DL.has(id)); };
 async function loadWeekly() {
   const old = store.get('weekly', null);
   if (old) applyWeekly(old);
@@ -1049,6 +1203,8 @@ function renderWeekly() {
   S.favs = S.favs.filter((id) => S.data.tracks[id]);
   if (S.data.channel) { $('#ytLink').href = S.data.channel; $('#ytLink').hidden = $('#ytSep').hidden = false; }
   if (NATIVE) document.body.classList.add('native');
+  if (IOS) document.body.classList.add('ios');
+  loadDL();
   applyTheme(curTheme());
   applyLang();
   showTab('home');
@@ -1066,7 +1222,7 @@ function renderWeekly() {
       // 방문 통계(GA, kit 기본 측정 ID)·꼬리표 ?src= — 공개 웹판에서만. 안드로이드 앱·로컬 미리보기는 끔 [1130 공동지시, 처리방침 웹판 단락]
       stats: !NATIVE && location.hostname === 'cine.duriup.com.br',
       // 뒤로 가기 = 바로 전 단계(kit nav, 웹앱 공통 주의): 열린 창·재생 화면·호흡을 닫고, 없으면 바로 전 탭, 홈에서만 나감 [실측 1210 개인폰: 재생 화면에서 뒤로 = 앱 나감]
-      nav: { tab: S.tab, overlays: ['#howSheet', '#timerSheet', '#alarmSoundSheet', '#mixSheet', '#breath', '#player'], showTab: (id) => showTab(id) }
+      nav: { home: 'home', direct: true, tab: S.tab, overlays: ['#howSheet', '#timerSheet', '#alarmSoundSheet', '#mixSheet', '#breath', '#player'], showTab: (id) => showTab(id) }
     });
     // kit 가 뒤로 가기로 창을 닫을 때는 hidden 만 바꾼다 → 단추로 닫을 때와 같은 정리를 여기서
     const onHide = (sel, fn) => new MutationObserver(() => { if ($(sel).hidden) fn(); }).observe($(sel), { attributes: true, attributeFilter: ['hidden'] });
@@ -1086,6 +1242,8 @@ function renderWeekly() {
     renderHouse(S.tab);
   }
   checkWake();
+  if (S.bed.on) saveBed();
+  if (!checkBed() && new URLSearchParams(location.search).get('go') === 'sono') showTab('sleep');
   if (S.alarm.on) saveAlarm();          // 앱을 새로 깔았어도 알람을 다시 맞춘다
   // 새 버전 알림(앱-원칙 3) [KIL 1211]: 열어 둔 채로 돌아오면 sw.js 를 다시 확인 → 새 판이 자리 잡으면(controllerchange) 아래 큰 띠.
   // 저절로 새로 고치지 않는다(듣던 음악이 끊김) — [새로 고치기] 를 누를 때만

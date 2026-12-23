@@ -101,13 +101,13 @@
   {
    "id": "duriup-apps",
    "kind": "site",
-   "live": true,
+   "live": false,
    "name": "Apps Duriup",
    "line": {
     "pt": "Todos os apps grátis da Duriup",
     "es": "Todas las apps gratis de Duriup",
     "en": "All free Duriup apps",
-    "ko": "두리업 무료 앱 모음",
+    "ko": "Duriup 무료 앱 모음",
     "zh": "Duriup 全部免费应用"
    },
    "url": "https://duriup.com.br/apps/?utm_source=house",

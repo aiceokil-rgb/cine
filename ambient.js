@@ -1,4 +1,4 @@
-// 배경 소리: 외부 효과음 없이 계산으로 만든다(저작권 걱정 없음)
+// 배경 소리: 15개는 계산으로 만들고, file:true 24개는 녹음(모두 CC0, 출처 작업/배경소리-출처.json) [1223]
 // 각 소리는 처음 켤 때 한 번 버퍼로 만들어 두고 이어 붙여 반복한다
 const Ambient = (() => {
   let ctx = null, master = null, cue = null;
@@ -7,13 +7,37 @@ const Ambient = (() => {
 
   // lvl: 소리마다 크기를 맞추는 값. cat: 소리 탭의 분류
   const SOUNDS = [
-    { id: 'rain', cat: 'nature', lvl: .6 },
+    { id: 'rain', cat: 'rainCat', lvl: .6 },
+    { id: 'thunder', cat: 'rainCat', lvl: 1.3, file: true },
+    { id: 'tent', cat: 'rainCat', lvl: 1.3, file: true },
+    { id: 'carrain', cat: 'rainCat', lvl: 1.3, file: true },
+    { id: 'window', cat: 'rainCat', lvl: 1.3, file: true },
     { id: 'wind', cat: 'nature', lvl: .9 },
     { id: 'night', cat: 'nature', lvl: .5 },
     { id: 'fire', cat: 'nature', lvl: .6 },
+    { id: 'birds', cat: 'nature', lvl: 1.3, file: true },
+    { id: 'frogs', cat: 'nature', lvl: 1.3, file: true },
+    { id: 'cicada', cat: 'nature', lvl: 1.3, file: true },
+    { id: 'blizzard', cat: 'nature', lvl: 1.3, file: true },
     { id: 'waves', cat: 'water', lvl: .6 },
     { id: 'stream', cat: 'water', lvl: .55 },
     { id: 'drips', cat: 'water', lvl: .5 },
+    { id: 'waterfall', cat: 'water', lvl: 1.3, file: true },
+    { id: 'undersea', cat: 'water', lvl: 1.3, file: true },
+    { id: 'harbor', cat: 'water', lvl: 1.3, file: true },
+    { id: 'cafe', cat: 'place', lvl: 1.3, file: true },
+    { id: 'train', cat: 'place', lvl: 1.3, file: true },
+    { id: 'plane', cat: 'place', lvl: 1.3, file: true },
+    { id: 'city', cat: 'place', lvl: 1.3, file: true },
+    { id: 'library', cat: 'place', lvl: 1.3, file: true },
+    { id: 'projector', cat: 'things', lvl: 1.3, file: true },
+    { id: 'vinyl', cat: 'things', lvl: 1.3, file: true },
+    { id: 'typewriter', cat: 'things', lvl: 1.3, file: true },
+    { id: 'keys', cat: 'things', lvl: 1.3, file: true },
+    { id: 'clock', cat: 'things', lvl: 2.2, file: true },
+    { id: 'cat', cat: 'things', lvl: 1.3, file: true },
+    { id: 'chimes', cat: 'things', lvl: 1.3, file: true },
+    { id: 'bowl', cat: 'things', lvl: 1.3, file: true },
     { id: 'white', cat: 'noise', lvl: .22 },
     { id: 'pink', cat: 'noise', lvl: .45 },
     { id: 'noise', cat: 'noise', lvl: .6 },     // 갈색 소음(예전 '잔잔한 소음')
@@ -24,6 +48,36 @@ const Ambient = (() => {
     { id: 'alpha', cat: 'brain', lvl: .16 }
   ];
   const LVL = Object.fromEntries(SOUNDS.map((s) => [s.id, s.lvl]));
+
+  // ---------- 녹음한 소리(file) [1223] ----------
+  // 공개 웹판은 Hostinger 에서, 앱·로컬 시험은 옆 폴더에서. 파일을 바꾸면 SND_V 를 올린다(한 번 들은 것은 sw 가 담아 둠)
+  const SND_V = 1;
+  const SND = !window.CineNative && /(^|\.)duriup\.com\.br$/.test(location.hostname) ? 'https://duriup.com.br/media/cine/snd/' : 'snd/';
+  const FILE = new Set(SOUNDS.filter((s) => s.file).map((s) => s.id));
+  const pend = {};              // 받는 중인 소리
+  let onfail = null;
+  function load(cx, name) {
+    if (!FILE.has(name) || bufs[name]) return Promise.resolve();
+    return pend[name] || (pend[name] = fetch(`${SND}${name}.m4a?v=${SND_V}`)
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then((ab) => new Promise((ok, no) => { const p = cx.decodeAudioData(ab, ok, no); if (p && p.catch) p.catch(no); }))
+      .then((b) => { bufs[name] = seam(cx, b); })
+      .finally(() => { delete pend[name]; }));
+  }
+  // 앞뒤 0.06초(압축 때 생기는 빈칸)를 버리고, 끝 2초를 처음에 겹쳐 이음매를 없앤다
+  function seam(cx, b) {
+    const sr = b.sampleRate, cut = Math.floor(sr * 0.06), x = Math.floor(sr * 2), n = b.length - cut * 2 - x;
+    const out = cx.createBuffer(2, n, sr);
+    for (let c = 0; c < 2; c++) {
+      const src = b.getChannelData(Math.min(c, b.numberOfChannels - 1)), d = out.getChannelData(c);
+      d.set(src.subarray(cut, cut + n));
+      for (let i = 0; i < x; i++) {
+        const k = i / x * Math.PI / 2;
+        d[i] = d[i] * Math.sin(k) + src[cut + n + i] * Math.cos(k);
+      }
+    }
+    return out;
+  }
 
   function ensure() {
     if (ctx) return ctx;
@@ -44,9 +98,10 @@ const Ambient = (() => {
     return data.subarray(0, data.length - x);
   }
 
-  function makeBuffer(fill) {
-    const sr = ctx.sampleRate, n = Math.floor(sr * (LEN + 1));
-    const buf = ctx.createBuffer(2, n - Math.floor(sr), sr);
+  const bufs = {};              // 소리마다 한 번 만든 버퍼
+  function makeBuffer(cx, fill) {
+    const sr = cx.sampleRate, n = Math.floor(sr * (LEN + 1));
+    const buf = cx.createBuffer(2, n - Math.floor(sr), sr);
     for (let c = 0; c < 2; c++) {
       const d = new Float32Array(n);
       fill(d, sr, c);
@@ -179,17 +234,13 @@ const Ambient = (() => {
   // 뇌파(바이노럴): 왼쪽·오른쪽 귀에 조금 다른 음을 들려준다. 이어폰으로만 효과가 있다
   const BEATS = { delta: [140, 2], theta: [180, 6], alpha: [200, 10] };
 
-  function start(name) {
-    ensure();
-    if (layers[name]) return layers[name];
-    const g = ctx.createGain();
-    g.gain.value = 0;
-    g.connect(master);
+  // 소리 하나를 cx(실시간 또는 미리 만들기) 위에 그려 g 로 보낸다
+  function build(cx, name, g) {
     if (BEATS[name]) {
       const [f, b] = BEATS[name];
-      const m = ctx.createChannelMerger(2);
+      const m = cx.createChannelMerger(2);
       [f, f + b].forEach((hz, ch) => {
-        const o = ctx.createOscillator();
+        const o = cx.createOscillator();
         o.frequency.value = hz;
         o.connect(m, 0, ch);
         o.start();
@@ -197,47 +248,202 @@ const Ambient = (() => {
       m.connect(g);
     } else if (name === 'wind') {
       // 바람: 소리 높이와 크기가 천천히 오르내린다
-      const src = loop('wind');
-      const bp = ctx.createBiquadFilter();
+      const src = loop(cx, 'wind');
+      const bp = cx.createBiquadFilter();
       bp.type = 'bandpass'; bp.Q.value = 0.8; bp.frequency.value = 520;
-      const amp = ctx.createGain(); amp.gain.value = 0.65;
-      lfo(0.07, 320, bp.frequency);
-      lfo(0.11, 0.35, amp.gain);
+      const amp = cx.createGain(); amp.gain.value = 0.65;
+      lfo(cx, 0.07, 320, bp.frequency);
+      lfo(cx, 0.11, 0.35, amp.gain);
       src.connect(bp).connect(amp).connect(g);
+    } else if (FILE.has(name)) {
+      const src = loop(cx, name);
+      src.connect(g);
+      return src;
     } else {
-      const f = ctx.createBiquadFilter();
+      const f = cx.createBiquadFilter();
       f.type = FILTER[name][0]; f.frequency.value = FILTER[name][1];
-      loop(name).connect(f).connect(g);
+      loop(cx, name).connect(f).connect(g);
     }
-    return (layers[name] = { gain: g });
   }
-  function loop(name) {
-    const src = ctx.createBufferSource();
-    src.buffer = makeBuffer(RECIPES[name]);
+  function start(name) {
+    ensure();
+    if (layers[name]) return layers[name];
+    const g = ctx.createGain();
+    g.gain.value = 0;
+    g.connect(master);
+    const l = (layers[name] = { gain: g, v: 0 });
+    if (!FILE.has(name)) { build(ctx, name, g); return l; }
+    load(ctx, name).then(() => {
+      if (layers[name] !== l) return;
+      l.src = build(ctx, name, g);
+      g.gain.cancelScheduledValues(ctx.currentTime);   // 받는 사이 올라간 크기를 0 에서 다시 서서히
+      g.gain.setValueAtTime(0, ctx.currentTime);
+      g.gain.setTargetAtTime(loudness(name, l.v), ctx.currentTime, 0.4);
+    }).catch(() => { if (layers[name] === l) { g.disconnect(); delete layers[name]; if (onfail) onfail(name); } });
+    return l;
+  }
+  // 녹음 소리는 하나에 약 20MB 라 끄면 메모리에서 비운다
+  function release(name) {
+    const l = layers[name];
+    clearTimeout(l.off);
+    l.off = setTimeout(() => {
+      if (layers[name] !== l || l.v > 0) return;
+      if (l.src) l.src.stop();
+      l.gain.disconnect(); delete layers[name]; delete bufs[name];
+    }, 3000);
+  }
+  function loop(cx, name) {
+    const src = cx.createBufferSource();
+    src.buffer = bufs[name] || (bufs[name] = makeBuffer(cx, RECIPES[name]));
     src.loop = true;
     src.start();
     return src;
   }
-  function lfo(hz, depth, param) {
-    const o = ctx.createOscillator(), k = ctx.createGain();
+  function lfo(cx, hz, depth, param) {
+    const o = cx.createOscillator(), k = cx.createGain();
     o.frequency.value = hz; k.gain.value = depth;
     o.connect(k).connect(param);
     o.start();
   }
+  const loudness = (name, v) => v * v * (LVL[name] || .5);
+
+  // ---------- 아이폰 ----------
+  // 아이폰은 홈으로 나가거나 화면을 끄면 계산 소리(AudioContext)를 멈추고, 돌아와도 되살아나지 않는다 [실측 1222, iOS 15.8].
+  // <audio> 는 계속 나오므로, 켠 소리들을 미리 한 덩어리(48초)로 섞어 <audio> 로 되풀이한다.
+  const UA = navigator.userAgent;
+  const IOS = !window.CineNative && (/iP(hone|ad|od)/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1));
+  // 재생기 둘을 번갈아 EDGE 초 겹쳐 튼다: <audio loop> 는 아이폰에서 처음으로 돌아갈 때 약 1초 끊긴다 [실측 1222]
+  const I = { els: [], cur: 0, url: null, on: false, lv: {}, made: '', job: 0, timer: 0, own: 0, onstop: null };
+  const SR = 44100, MIX = 48, EDGE = 2;
+
+  function wavUrl(ch, n) {
+    const out = new DataView(new ArrayBuffer(44 + n * 4));
+    const str = (o, t) => { for (let i = 0; i < t.length; i++) out.setUint8(o + i, t.charCodeAt(i)); };
+    str(0, 'RIFF'); out.setUint32(4, 36 + n * 4, true); str(8, 'WAVEfmt ');
+    out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 2, true);
+    out.setUint32(24, SR, true); out.setUint32(28, SR * 4, true); out.setUint16(32, 4, true); out.setUint16(34, 16, true);
+    str(36, 'data'); out.setUint32(40, n * 4, true);
+    const pcm = new Int16Array(out.buffer, 44);
+    for (let c = 0; c < 2; c++) if (ch) { const d = ch[c]; for (let i = 0; i < n; i++) pcm[i * 2 + c] = Math.max(-1, Math.min(1, d[i])) * 32767; }
+    return URL.createObjectURL(new Blob([out.buffer], { type: 'audio/wav' }));
+  }
+  // sec 초짜리로 섞는다. out 이면 끝까지 서서히 작아진다(타이머 마지막 1분)
+  async function mixdown(lv, sec, out) {
+    const n = Math.floor(SR * sec);
+    const cx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, n, SR);
+    const m = cx.createGain();
+    if (out) { m.gain.setValueAtTime(1, 0); m.gain.linearRampToValueAtTime(0, sec); }
+    else {   // 앞뒤 EDGE 초는 겹쳤을 때 크기가 고르도록 사인 곡선으로
+      const up = new Float32Array(65).map((_, k) => Math.sin(k / 64 * Math.PI / 2));
+      m.gain.setValueAtTime(0, 0);
+      m.gain.setValueCurveAtTime(up, 0, EDGE);
+      m.gain.setValueCurveAtTime(up.slice().reverse(), sec - EDGE - 0.001, EDGE);
+    }
+    m.connect(cx.destination);
+    Object.keys(bufs).forEach((k) => { if (FILE.has(k) && !(k in lv)) delete bufs[k]; });
+    await Promise.all(Object.keys(lv).map((k) => load(cx, k).catch(() => { if (onfail) onfail(k); })));
+    Object.keys(lv).filter((k) => !FILE.has(k) || bufs[k]).forEach((k) => {
+      const g = cx.createGain(); g.gain.value = loudness(k, lv[k]);
+      g.connect(m); build(cx, k, g);
+    });
+    return new Promise((ok, no) => {
+      cx.oncomplete = (e) => ok(wavUrl([e.renderedBuffer.getChannelData(0), e.renderedBuffer.getChannelData(1)], n));
+      const p = cx.startRendering();
+      if (p && p.catch) p.catch(no);
+    });
+  }
+  const iosLevels = () => Object.fromEntries(Object.entries(I.lv).filter(([, v]) => v > 0));
+  function iosEls() {
+    if (I.els.length) return I.els;
+    I.els = [0, 1].map((n) => {
+      const el = new Audio();
+      const turn = () => {   // 끝나기 EDGE 초 전에 다른 재생기를 처음부터
+        if (!I.on || I.cur !== n || I.made === 'fade' || !I.made) return;
+        const o = I.els[1 - n];
+        I.own = Date.now(); I.cur = 1 - n; o.loop = false;
+        if (o.src !== I.url) o.src = I.url; else o.currentTime = 0;
+        o.play().catch(() => {});
+      };
+      el.addEventListener('timeupdate', () => { if (el.duration > EDGE * 3 && el.duration - el.currentTime <= EDGE + 0.2) turn(); });
+      el.addEventListener('ended', turn);
+      el.addEventListener('pause', () => setTimeout(() => {   // 전화·시리가 멈췄을 때 앱에 알림
+        if (I.on && I.els.every((x) => x.paused) && Date.now() - I.own > 3000 && I.made && I.onstop) I.onstop();
+      }, 600));
+      return el;
+    });
+    return I.els;
+  }
+  const iosPause = () => { I.own = Date.now(); I.els.forEach((x) => x.pause()); };
+  // 쉬는 재생기에 새 음원을 넣고, 소리가 나기 시작하면 앞의 것을 멈춘다(못 틀면 앞의 것이 그대로 이어진다)
+  function iosSwap(url, made) {
+    const n = 1 - I.cur, el = iosEls()[n], prev = I.els[I.cur], old = I.url, oldMade = I.made;
+    I.own = Date.now(); I.url = url; I.made = made; I.cur = n;
+    el.loop = false; el.src = url;
+    if (made !== 'fade') el.addEventListener('loadedmetadata', () => { el.currentTime = EDGE * 0.6; }, { once: true });
+    el.play().then(() => {
+      I.own = Date.now(); prev.pause();
+      if (old && old !== url) setTimeout(() => URL.revokeObjectURL(old), 4000);
+    }).catch(() => { if (I.url === url && !prev.paused) { I.cur = 1 - n; I.url = old; I.made = oldMade; } });
+  }
+  function iosUpdate(wait) {
+    clearTimeout(I.timer);
+    I.timer = setTimeout(() => {
+      if (!I.on) return;
+      const lv = iosLevels(), key = JSON.stringify(lv);
+      if (key === '{}') { I.job++; I.made = ''; iosPause(); return; }
+      if (key === I.made) { if (I.els.every((x) => x.paused)) { I.own = Date.now(); I.els[I.cur].play().catch(() => {}); } return; }
+      const job = ++I.job;
+      mixdown(lv, MIX, false).then((u) => {
+        if (job !== I.job || !I.on) return URL.revokeObjectURL(u);
+        iosSwap(u, key);
+      }).catch(() => {});
+    }, wait);
+  }
+  const ios = {
+    set(name, v) { if ((I.lv[name] || 0) === v) return; I.lv[name] = v; if (I.on) iosUpdate(I.made ? 350 : 30); },
+    // 손가락으로 누른 그 순간 <audio> 를 한 번 틀어 두어야 뒤이은 재생이 허락된다 → 소리 없는 음원부터
+    resume() {
+      I.on = true;
+      if (!I.els.length) {
+        const u = wavUrl(null, SR); I.own = Date.now();
+        iosEls().forEach((el) => { el.loop = true; el.src = u; el.play().catch(() => {}); });
+      }
+      iosUpdate(30);
+    },
+    suspend() { I.on = false; I.job++; clearTimeout(I.timer); iosPause(); },
+    fadeTo(v, sec) {
+      if (v > 0) { if (I.made === 'fade') { I.made = ''; if (I.on) iosUpdate(30); } return; }
+      if (sec < 5) { I.job++; clearTimeout(I.timer); iosPause(); return; }
+      const lv = iosLevels(); if (!I.on || !Object.keys(lv).length) return;
+      const job = ++I.job;
+      mixdown(lv, sec, true).then((u) => { if (job !== I.job || !I.on) return URL.revokeObjectURL(u); iosSwap(u, 'fade'); }).catch(() => {});
+    }
+  };
+  // 호흡 안내음은 화면을 보며 쓰니 계산 소리 그대로. 화면 밖에 다녀오면 멈춘 틀을 버리고 새로 만든다
+  if (IOS) document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && ctx) { try { ctx.close(); } catch (e) { /* 이미 닫힘 */ } ctx = master = cue = null; }
+  });
 
   return {
     sounds: SOUNDS,
     names: SOUNDS.map((s) => s.id),
-    cats: ['nature', 'water', 'noise', 'brain'],
+    cats: ['rainCat', 'nature', 'water', 'place', 'things', 'noise', 'brain'],
+    ios: IOS,
+    onStop(fn) { I.onstop = fn; },
+    onFail(fn) { onfail = fn; },   // 소리 파일을 못 받음
     // v: 0~1
     set(name, v) {
+      if (IOS) return ios.set(name, v);
       if (v <= 0 && !layers[name]) return;
       const l = start(name);
-      l.gain.gain.setTargetAtTime(v * v * (LVL[name] || .5), ctx.currentTime, 0.4);
+      l.v = v;
+      if (v <= 0 && FILE.has(name)) release(name);
+      l.gain.gain.setTargetAtTime(loudness(name, v), ctx.currentTime, 0.4);
     },
-    resume() { ensure(); if (ctx.state !== 'running') ctx.resume(); },
-    suspend() { if (ctx && ctx.state === 'running') ctx.suspend(); },
+    resume() { if (IOS) return ios.resume(); ensure(); if (ctx.state !== 'running') ctx.resume(); },
+    suspend() { if (IOS) return ios.suspend(); if (ctx && ctx.state === 'running') ctx.suspend(); },
     fadeTo(v, sec) {
+      if (IOS) return ios.fadeTo(v, sec);
       if (!ctx) return;
       master.gain.cancelScheduledValues(ctx.currentTime);
       master.gain.setValueAtTime(master.gain.value, ctx.currentTime);

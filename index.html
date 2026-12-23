@@ -22,7 +22,7 @@
 <main id="tab-home" class="screen tab">
   <header class="top">
     <div class="brand"><img class="brand-logo" src="img/channel-logo.webp" alt=""> Cinema Ballad</div>
-    <span id="dkHead"></span><!-- 머리줄 단추 = kit: (?) 사용법 · ☀️/🌙 테마 · 🌐 언어, 모든 앱 같은 모양 [KIL 1213] -->
+    <span id="dkHead"></span><!-- 머리줄 단추 = kit: (?) 사용법 · Sair(나가기), 모든 앱 같은 모양 [KIL 1219]. 테마·언어는 더 보기 줄 -->
   </header>
   <div id="dkInstall"></div>
 
@@ -68,9 +68,9 @@
   <p class="hint" data-i18n="soundsHint"></p>
   <div id="soundCats" class="cats"></div>
   <p id="brainHint" class="hint gold" data-i18n="brainHint" hidden></p>
+  <div id="activePanel" class="active-panel" hidden></div>
   <div id="soundGrid" class="plaques"></div>
   <div id="mixList" class="mix-list" hidden></div>
-  <div id="activePanel" class="active-panel"></div>
   <div class="house" data-house></div>
 </main>
 
@@ -78,6 +78,7 @@
 <main id="tab-sleep" class="screen tab" hidden>
   <header class="top"><div class="pg-head"><img class="brand-logo" src="img/channel-logo.webp" alt="Cinema Ballad"><h2 class="page-title" data-i18n="sleepTitle"></h2></div></header>
   <section id="sleepNow" class="card sleep-now"></section>
+  <section id="bedCard" class="card"></section>
   <section id="alarmCard" class="card"></section>
   <section id="sleepStats" class="card"></section>
   <div class="house" data-house></div>
@@ -238,7 +239,7 @@
 
 <div id="toast" class="toast" hidden></div>
 
-<script src="kit/duriup-kit.js?v=1414"></script>
+<script src="kit/duriup-kit.js?v=1415"></script>
 <script src="i18n.js"></script>
 <script src="ambient.js"></script>
 <script src="app.js"></script>
