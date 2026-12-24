@@ -1,5 +1,5 @@
 // 고칠 때마다 SHELL 이름의 숫자를 하나 올린다(안 올리면 설치한 사람에게 새 버전이 안 보임)
-const SHELL = 'cine-shell-v37';
+const SHELL = 'cine-shell-v38';
 const AUDIO = 'cine-audio-v1';
 const SND = 'cine-snd-v1';   // 한 번 들은 배경 소리 파일 [1223]
 const IMG = 'cine-img-v1';   // 본 그림은 남겨 두어 인터넷 없이도 빈 칸이 안 나오게 [1222]
