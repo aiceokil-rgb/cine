@@ -297,8 +297,9 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border: 0; bord
 .sleep-now .big-moon ~ .muted { text-align: center; }
 .row-between { display: flex; align-items: center; justify-content: space-between; }
 .row-between .card-title { margin: 0; }
+/* --tz = 폰 글자 크기 배율(app.js). 크게 키운 폰에서도 "오후 10:30" 이 잘리지 않게 폭에 맞춤 [1224] */
 .time-in {
-  width: 100%; margin: 12px 0 6px; font: 500 46px var(--serif); color: var(--ink); text-align: center;
+  width: 100%; margin: 12px 0 6px; font: 500 46px var(--serif); font-size: calc(min(46px, (100vw - 134px) / 4.8) / var(--tz, 1)); color: var(--ink); text-align: center;
   background: rgba(0,0,0,.25); border: 1px solid var(--line); border-radius: 18px; padding: 8px; color-scheme: dark;
 }
 #bedCard .small { margin: 4px 0 10px; }
@@ -362,7 +363,6 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border: 0; bord
 }
 
 /* 정보 탭 */
-#tab-info { padding-top: 22px; }
 .chan { display: grid; justify-items: center; text-align: center; gap: 6px; padding: 26px 18px 22px; }
 .chan-logo { width: 112px; height: 112px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
 .chan-name { font-family: var(--serif); font-weight: 500; font-size: 28px; margin: 8px 0 0; }
@@ -465,13 +465,14 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border: 0; bord
 [data-theme=light] .player .time-in { background: rgba(0,0,0,.25); }
 /* 머리줄: kit 단추 셋과 앱 이름이 한 줄에 [KIL 1213] */
 #tab-home > .top { gap: 8px; }
-#tab-home .brand { font-size: clamp(17px, 5vw, 22px); white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; gap: 8px; }
+#tab-home .brand { font-size: calc(clamp(15px, 5vw, 22px) / var(--tz, 1)); white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; gap: 8px; }
 #tab-home .brand-logo { flex: none; }
 
 /* [KIL 1214] 탭마다 머리줄 왼쪽 위 = 채널 로고 + 제목 */
 .pg-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .pg-head .brand-logo { flex: none; }
-.pg-head .page-title { margin: 0; line-height: 1.15; }
+.pg-head .page-title { margin: 0; line-height: 1.12; font-size: calc(clamp(19px, 5.8vw, 28px) / var(--tz, 1)); }   /* 오른쪽에 (?)·나가기가 있어 좁은 폰에서는 작게 [1225] */
+:lang(zh) { word-break: normal; }   /* 중국어는 띄어쓰기가 없어 keep-all 이면 아이폰에서 줄이 안 바뀌고 옆으로 넘침 [실측 1225] */
 
 /* 매주 새 곡 표 [1219] */
 .nv { display: inline-block; font-style: normal; font-size: 10px; font-weight: 800; letter-spacing: .06em; padding: 2px 7px; border-radius: 999px; background: linear-gradient(135deg, #f3d27a, #c89b3c); color: #2a1d08; vertical-align: middle; }

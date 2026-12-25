@@ -154,7 +154,7 @@ function showTab(name) {
   window.scrollTo(0, 0);
   if (window.DuriupKit) DuriupKit.navTab(name);   // 뒤로 가기 = 바로 전 탭(kit nav)
   ({ home: renderHome, music: renderMusic, sounds: renderSounds, sleep: renderSleep, info: renderInfo })[name]();
-  renderHouse(name);
+  renderHouse(name); moveHead(name);
   if (UPD.ready && UPD.closedOn !== name) $('#upd').hidden = false;   // 닫아도 다른 탭에서 다시(앱-원칙 3)
 }
 
@@ -162,6 +162,12 @@ function showTab(name) {
 function renderHouse(name) {
   const slot = $(`#tab-${name} [data-house]`), strip = $('#dkStrip');
   if (slot && strip && strip.parentNode !== slot) slot.appendChild(strip);
+}
+
+// 머리줄 단추 (?)·나가기도 하나(#dkHead)를 지금 탭 머리줄 오른쪽으로 옮긴다 — 모든 탭에 있게 [검증실 1224]
+function moveHead(name) {
+  const top = $(`#tab-${name} > .top`), head = $('#dkHead');
+  if (top && head && head.parentNode !== top) top.appendChild(head);
 }
 
 // ---------- 정보: 채널·사용법·문의 ----------
@@ -607,7 +613,7 @@ function renderMini() {
   $('#mini').hidden = !show;
   document.body.classList.toggle('has-mini', show);
   if (!show) return;
-  const music = S.cur && S.mode;
+  const music = S.cur && S.mode && !(S.ambOnly && !S.playing);   // 곡을 멈추고 소리만 켜면 멈춘 곡 이름을 남기지 않는다 [검증실 1224]
   $('#miniTitle').textContent = music ? S.cur.title : t('soundsOnly');
   $('#miniSub').textContent = music ? (S.poolLabel || t(S.mode)) : activeNames().map((n) => t(n)).join(' · ');
   $('#miniImg').style.backgroundImage = music && S.cur.img ? `url('${S.cur.img}')` : '';
@@ -979,7 +985,7 @@ document.addEventListener('click', (e) => {
   switch (b.id) {
     case 'backBtn': closePlayer(); break;
     case 'playBtn': case 'miniPlay': togglePlay(); break;
-    case 'miniOpen': if (S.mode) openPlayer(); else showTab('sounds'); break;
+    case 'miniOpen': if (S.mode && !(S.ambOnly && !S.playing)) openPlayer(); else showTab('sounds'); break;
     case 'prevBtn': prevTrack(); break;
     case 'nextBtn': if (S.playing) playTrack(nextTrack(), false); else { S.cur = null; start(); } break;
     case 'timerBtn': $('#timerSheet').hidden = false; break;
@@ -1048,6 +1054,15 @@ document.addEventListener('change', (e) => {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { CineApp.resume(); playVid(); } else $('#screenVid').pause(); });
 
 // ---------- 안드로이드 앱이 부르는 것(알림창 버튼·뒤로 가기·다시 열기) ----------
+// 안드로이드 앱은 폰의 글자 크기 설정만큼 글자가 커진다 → 배율을 재서 폭이 정해진 글자(시각·앱 이름)만 맞춘다 [1224]
+function textZoom() {
+  const e = document.createElement('i');
+  e.style.cssText = 'position:absolute;visibility:hidden;font-size:100px';
+  document.body.append(e);
+  document.documentElement.style.setProperty('--tz', Math.max(1, parseFloat(getComputedStyle(e).fontSize) / 100 || 1));
+  e.remove();
+}
+textZoom();
 window.CineApp = {
   play() { if (!isActive()) start(); },
   pause() { if (isActive()) stopAll(); },
@@ -1064,6 +1079,7 @@ window.CineApp = {
     return false;
   },
   resume() {
+    textZoom();
     if (!S.data) return;
     checkWake(); checkBed();
     $('#greet').textContent = t(partOfDay());
@@ -1239,7 +1255,7 @@ function renderWeekly() {
       version: APP_VERSION, toast: (m, long) => toast(m, false)
     });
     DuriupKit.mountHead({ mount: '#dkHead', help: openHow });   // 머리줄 (?) = 사용법 창 · 테마 · 언어 [KIL 1213]
-    renderHouse(S.tab);
+    renderHouse(S.tab); moveHead(S.tab);
   }
   checkWake();
   if (S.bed.on) saveBed();
