@@ -168,11 +168,20 @@ function renderHouse(name) {
 function moveHead(name) {
   const top = $(`#tab-${name} > .top`), head = $('#dkHead');
   if (top && head && head.parentNode !== top) top.appendChild(head);
+  const nv = $('#dkNav');   // ‹ › 는 왼쪽
+  if (top && nv && nv.parentNode !== top) top.insertBefore(nv, top.firstChild);
 }
+// ‹ › 가 둘 다 갈 곳이 없으면(막 들어온 홈) 숨기고 로고를 보인다. 좁은 폰에서는 ‹ › 가 로고 자리에 들어간다(style.css .nv-on) [1226]
+function syncNav() {
+  const nv = $('#dkNav'), on = !!nv.querySelector('button:not(:disabled)');
+  nv.hidden = !on;
+  document.body.classList.toggle('nv-on', on);
+}
+new MutationObserver(syncNav).observe($('#dkNav'), { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] });
 
 // ---------- 정보: 채널·사용법·문의 ----------
 const CONTACT = 'contato@duriup.com.br';
-const APP_VERSION = '1.0.1';
+const APP_VERSION = '1.0.2';
 const SHARE_URL = 'https://cine.duriup.com.br/';
 const SHARE_TEXT = {
   pt: 'Música de cinema para focar, relaxar e dormir — grátis, no navegador:',
@@ -1252,7 +1261,7 @@ function renderWeekly() {
       // 방문 통계(GA, kit 기본 측정 ID)·꼬리표 ?src= — 공개 웹판에서만. 안드로이드 앱·로컬 미리보기는 끔 [1130 공동지시, 처리방침 웹판 단락]
       stats: !NATIVE && location.hostname === 'cine.duriup.com.br',
       // 뒤로 가기 = 바로 전 단계(kit nav, 웹앱 공통 주의): 열린 창·재생 화면·호흡을 닫고, 없으면 바로 전 탭, 홈에서만 나감 [실측 1210 개인폰: 재생 화면에서 뒤로 = 앱 나감]
-      nav: { home: 'home', direct: true, tab: S.tab, overlays: ['#howSheet', '#timerSheet', '#alarmSoundSheet', '#mixSheet', '#breath', '#player'], showTab: (id) => showTab(id) }
+      nav: { home: 'home', direct: true, arrows: 'head', arrowsHead: '#dkNav', tab: S.tab, overlays: ['#howSheet', '#timerSheet', '#alarmSoundSheet', '#mixSheet', '#breath', '#player'], showTab: (id) => showTab(id) }
     });
     // kit 가 뒤로 가기로 창을 닫을 때는 hidden 만 바꾼다 → 단추로 닫을 때와 같은 정리를 여기서
     const onHide = (sel, fn) => new MutationObserver(() => { if ($(sel).hidden) fn(); }).observe($(sel), { attributes: true, attributeFilter: ['hidden'] });

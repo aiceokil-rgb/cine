@@ -414,9 +414,6 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border: 0; bord
 #updGo { flex: none; min-height: 44px; padding: 0 16px; border-radius: 14px; background: #2b1d0c; color: #f0d79e; font-weight: 700; font-size: 14px; }
 .upd-x { flex: none; width: 40px; height: 44px; font-size: 18px; color: #2b1d0c; }
 #mini:not([hidden]) ~ #upd { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 86px); }   /* 작은 재생 막대 위로 */
-/* 공용 kit 의 ‹ › 는 탭 줄에 딱 붙은 막대만 피한다. 우리 재생 막대·새 판 띠는 8~10px 떠 있어 그 밑에 깔린다 → 막대 높이까지 올려 두면 kit 가 막대 바로 위로 맞춘다 [실측 1225] */
-#mini:not([hidden]) ~ #dk-nv, #upd:not([hidden]) ~ #dk-nv { margin-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 40px); }
-#mini:not([hidden]) ~ #upd:not([hidden]) ~ #dk-nv { margin-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 116px); }
 .in-player .upd { display: none; }   /* 재생 화면에서는 가리지 않고, 나오면 다시 */
 
 /* ================= 밝은 화면 [KIL 1213] =================
@@ -476,6 +473,19 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border: 0; bord
 .pg-head .brand-logo { flex: none; }
 .pg-head .page-title { margin: 0; line-height: 1.12; font-size: calc(clamp(19px, 5.8vw, 28px) / var(--tz, 1)); }   /* 오른쪽에 (?)·나가기가 있어 좁은 폰에서는 작게 [1225] */
 :lang(zh) { word-break: normal; }   /* 중국어는 띄어쓰기가 없어 keep-all 이면 아이폰에서 줄이 안 바뀌고 옆으로 넘침 [실측 1225] */
+
+/* ‹ › 는 머리줄 왼쪽 — 떠 있으면 카드 제목·시각 단추를 가림 [검증실 1226]. 길게 굴려도 누를 수 있게 머리줄을 위에 붙여 둔다 */
+.tab > .top {
+  position: sticky; top: 0; z-index: 20; gap: 8px; background: var(--bg);
+  margin: calc(-12px - env(safe-area-inset-top)) -16px 0; padding: calc(env(safe-area-inset-top) + 10px) 16px 6px; min-height: 60px;
+}
+#dkNav { flex: none; }
+.tab > .top > .brand, .tab > .top > .pg-head { margin-right: auto; }
+@media (max-width: 430px) {
+  .nv-on .tab > .top .brand-logo { display: none; }
+  .nv-on .pg-head .page-title { font-size: calc(clamp(17px, 4.9vw, 21px) / var(--tz, 1)); }   /* 두 줄이 돼도 머리줄 높이 그대로 */
+}
+#alarmCard { scroll-margin-top: calc(env(safe-area-inset-top) + 72px); }
 
 /* 매주 새 곡 표 [1219] */
 .nv { display: inline-block; font-style: normal; font-size: 10px; font-weight: 800; letter-spacing: .06em; padding: 2px 7px; border-radius: 999px; background: linear-gradient(135deg, #f3d27a, #c89b3c); color: #2a1d08; vertical-align: middle; }
