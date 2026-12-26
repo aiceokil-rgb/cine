@@ -414,6 +414,9 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border: 0; bord
 #updGo { flex: none; min-height: 44px; padding: 0 16px; border-radius: 14px; background: #2b1d0c; color: #f0d79e; font-weight: 700; font-size: 14px; }
 .upd-x { flex: none; width: 40px; height: 44px; font-size: 18px; color: #2b1d0c; }
 #mini:not([hidden]) ~ #upd { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 86px); }   /* 작은 재생 막대 위로 */
+/* 공용 kit 의 ‹ › 는 탭 줄에 딱 붙은 막대만 피한다. 우리 재생 막대·새 판 띠는 8~10px 떠 있어 그 밑에 깔린다 → 막대 높이까지 올려 두면 kit 가 막대 바로 위로 맞춘다 [실측 1225] */
+#mini:not([hidden]) ~ #dk-nv, #upd:not([hidden]) ~ #dk-nv { margin-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 40px); }
+#mini:not([hidden]) ~ #upd:not([hidden]) ~ #dk-nv { margin-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 116px); }
 .in-player .upd { display: none; }   /* 재생 화면에서는 가리지 않고, 나오면 다시 */
 
 /* ================= 밝은 화면 [KIL 1213] =================

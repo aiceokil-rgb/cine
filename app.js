@@ -172,7 +172,7 @@ function moveHead(name) {
 
 // ---------- 정보: 채널·사용법·문의 ----------
 const CONTACT = 'contato@duriup.com.br';
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.0.1';
 const SHARE_URL = 'https://cine.duriup.com.br/';
 const SHARE_TEXT = {
   pt: 'Música de cinema para focar, relaxar e dormir — grátis, no navegador:',
@@ -572,11 +572,25 @@ function showTrack(tr) {
   if (tr.yt) { mv.href = tr.yt; mv.hidden = false; } else mv.hidden = true;
   updateFavBtn();
   renderMini();
-  if (NATIVE) NATIVE.track(tr.title, 'Cinema Ballad · ' + (S.poolLabel || t(S.mode)), tr.wk ? '' : (tr.img || ''));
+  sendNow();
+}
+
+// 알림창·잠금 화면에 보일 이름: 소리만 날 때는 소리 이름, 아니면 지금 곡(아래 재생기와 같게) [1225]
+let nowKey = '';
+function sendNow() {
+  const amb = S.ambOnly && !S.playing, tr = S.cur;
+  if (!amb && !(tr && S.mode)) return;
+  const title = amb ? t('soundsOnly') : tr.title;
+  const artist = amb ? activeNames().map((n) => t(n)).join(' · ') : 'Cinema Ballad · ' + (S.poolLabel || t(S.mode));
+  const img = amb ? '' : (tr.img || ''), key = [title, artist, img].join('|');
+  if (key === nowKey) return;
+  nowKey = key;
+  if (NATIVE) NATIVE.track(title, artist, !amb && tr.wk ? '' : img);
   else if ('mediaSession' in navigator) {
     navigator.mediaSession.metadata = new MediaMetadata({
-      title: tr.title, artist: 'Cinema Ballad · ' + (S.poolLabel || t(S.mode)), album: tr.album,
-      artwork: tr.img ? [{ src: new URL(tr.img, location.href).href, sizes: '720x720', type: 'image/webp' }] : []
+      title, artist, album: amb ? 'Cinema Ballad' : tr.album,
+      artwork: img ? [{ src: new URL(img, location.href).href, sizes: '720x720', type: 'image/webp' }]
+        : [{ src: new URL('icons/icon-512.png', location.href).href, sizes: '512x512', type: 'image/png' }]
     });
   }
 }
@@ -590,10 +604,8 @@ $('#screenVid').addEventListener('playing', (e) => e.target.classList.add('on'))
 
 function setPlayingUI() {
   document.body.classList.toggle('playing', isActive());
-  if (NATIVE) {
-    if (S.ambOnly && !S.playing) NATIVE.track(t('layers'), activeNames().map((n) => t(n)).join(' · '), '');
-    NATIVE.state(isActive());
-  }
+  sendNow();
+  if (NATIVE) NATIVE.state(isActive());
   if ('mediaSession' in navigator) navigator.mediaSession.playbackState = isActive() ? 'playing' : 'paused';
   renderMini();
 }
@@ -1069,6 +1081,7 @@ window.CineApp = {
   prev() { prevTrack(); },
   next() { if (S.mode) { if (S.playing) playTrack(nextTrack(), false); else { S.cur = null; start(); } } },
   back() {
+    const k = window.DuriupKit; if (k && k.sysBack && k.hist()) return k.sysBack();   // 1225 kit 1.4.19: 뒤로 = 바로 전 화면, 홈에서는 "한 번 더 누르면 나가요" [KIL 1225]. 아래는 kit 가 없을 때만
     for (const id of ['#howSheet', '#timerSheet', '#alarmSoundSheet', '#mixSheet'])
       if (!$(id).hidden) { $(id).hidden = true; pv.pause(); return true; }
     const dk = document.querySelector('.dk-ov');            // kit 창(의견·앱 더 보기·설치 안내)
@@ -1205,6 +1218,7 @@ function renderWeekly() {
 
 // ---------- 시작 ----------
 (async function init() {
+  if (window.DuriupKit && DuriupKit.hold) DuriupKit.hold();   // 1225 kit 1.4.19: 아래에서 파일을 받는 동안 누른 뒤로도 붙잡음(느린 인터넷에서 바로 나가 버리던 까닭)
   $('#musicVol').value = S.musicVol;
   try { S.data = await (await fetch('data/tracks.json')).json(); } catch { S.data = { modes: {}, tracks: {} }; }
   // 공개 웹판: 곡·영상은 Hostinger 에서 읽는다(공개 저장소에 곡을 올리지 않음 [KIL 1028·1127]).
