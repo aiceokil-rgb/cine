@@ -1,4 +1,4 @@
-/* Duriup 웹앱 공용 부품 v1.5.0 [SorteMax 1127·1128, 기획부 1127 웹배포 공동지시, 1207 설치 부품·더 보기 줄 목록]
+/* Duriup 웹앱 공용 부품 v1.5.1 [SorteMax 1127·1128, 기획부 1127 웹배포 공동지시, 1207 설치 부품·더 보기 줄 목록]
  * 한 파일로 여섯 가지를 붙인다 (5개 언어 pt·es·en·ko·zh, 바깥 라이브러리 없음):
  *  1) 서로 광고 띠  — 공용 자체광고.json 목록에서 자기 앱을 뺀 live 항목을 한 줄 띠로 돌려 보임 + "우리 앱 더 보기" 화면
  *  2) 의견 보내기    — 짧은 폼(Formspree 같은 JSON POST 주소) / WhatsApp 링크 / 이메일 중 있는 것만
@@ -30,7 +30,7 @@
  *  4) Mais(더보기) 탭 틀 — 모든 앱 같은 칸·순서·모양 (DuriupKit.mountMais) [1128]
  *  5) 방문 통계 + 꼬리표 ?src= (DuriupKit.stats 또는 init 의 stats:true) [1128], 처음 꼬리표 읽기 DuriupKit.src() [1206]
  *  6) 뒤로 가기 = 바로 전 단계(창 닫기 → 전 탭), 앱이 바로 닫히지 않게 (init 의 nav) [1130]
- *     1.5.0 [KIL 1227]: kit 가 자리·크기·모양까지 정함 — 아래 탭 56px(tabs) · 홍보 띠는 탭 바로 위 고정 46px · ‹ › 는 띠 위 왼쪽 작은 한 쌍 · 설치 띠 새 모양(✕ 뒤에도 작은 설치 단추) · 업데이트 창(updates, dk-sw.js) · '돌아가기' 없앰 · 다른 우리 앱은 새 탭
+ *     1.5.0 [KIL 1227]: kit 가 자리·크기·모양까지 정함 — 아래 탭 56px(tabs) · 홍보 띠는 탭 바로 위 고정 46px · ‹ › 는 띠 위 왼쪽 작은 한 쌍 · 설치 띠 새 모양(✕ 뒤에도 작은 설치 단추) · 업데이트 창(updates, dk-sw.js) · '돌아가기' 없앰 · 1.5.1: 다른 우리 앱 여는 링크는 그대로 둠 — 설치한 앱에선 덮개 창(쓰던 앱은 남음). intent 는 새 탭이 안 되고 온 곳(referrer)을 지워 설치 단추가 숨음 [회사폰 1227]
  * 쓰는 법: README.md. 원본은 AppDev\_공용\웹부품\ — 앱에는 복사해 쓰고, 고칠 것은 원본에 고쳐 다시 복사.
  */
 (function(){
@@ -1138,13 +1138,6 @@ function dockInit(){
  ['resize','focusin','focusout','click','popstate','hashchange'].forEach(function(v){window.addEventListener(v,dockLater,{passive:true});});
  window.addEventListener('scroll',function(){var n=document.getElementById('dk-nv'),y=window.scrollY;if(n){if(y>DKY+8&&y>40)n.classList.add('dk-nv-hide');else if(y<DKY-8||y<=40)n.classList.remove('dk-nv-hide');clearTimeout(dockInit.t);dockInit.t=setTimeout(function(){n.classList.remove('dk-nv-hide');},900);}DKY=y;},{passive:true});
  dockLater();[600,2000].forEach(function(ms){setTimeout(dockSync,ms);});}
-/* ── 설치한 앱에서 다른 우리 앱 = 쓰던 앱은 그대로, 크롬 새 탭 [KIL 1227] ── */
-function outLinks(){document.addEventListener('click',function(e){if(e.defaultPrevented||inApp())return;
- var a=e.target.closest&&e.target.closest('a[target=_blank]');if(!a||!a.closest('#dk-dock,.dk-list,.dk-strip'))return;
- if(!/Android/i.test(navigator.userAgent||'')||!ownApp()||/SamsungBrowser/.test(navigator.userAgent))return;
- var u;try{u=new URL(a.href);}catch(x){return;}if(u.protocol!=='https:'||u.origin===location.origin)return;
- e.preventDefault();tr('other_app_tab',{});
- location.href='intent://'+u.host+u.pathname+u.search+u.hash+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(a.href)+';end';});}
 /* ── 업데이트 창 ── init({updates:{notes:'/novidades.json'}})  + sw.js 는 kit/dk-sw.js
  * novidades.json: [{"v":"24","urgent":false,"items":[{"p":{pt,es,en,ko,zh},"f":{…}}]}, …]  새 판이 맨 앞. v = sw 의 v 와 같게 */
 var UP={v:null,latest:null,notes:[],open:null,busy:false};
@@ -1193,7 +1186,7 @@ function upInit(){if(!('serviceWorker' in navigator))return;if(navigator.service
 
 /* ── 밖에서 부르는 것 ── */
 window.DuriupKit={
- version:'1.5.0',
+ version:'1.5.1',
  update:upOpen,busy:upBusy,
  init:function(opt){
   for(var k in opt)if(Object.prototype.hasOwnProperty.call(opt,k))C[k]=opt[k];
@@ -1202,7 +1195,7 @@ window.DuriupKit={
   if(C.tabs)dockInit();
   if(C.stats)stats(typeof C.stats==='object'?C.stats:{app:C.app});
   if(C.nav!==false)navInit(typeof C.nav==='object'?C.nav:{});
-  iosPaint();css();cssInst();loadAds();renderFbButton();appCheck();if(C.updates)upInit();if(!outLinks.on){outLinks.on=true;outLinks();}if(!inAppLinks.on){inAppLinks.on=true;inAppLinks();}if(document.body)inkWatch();else document.addEventListener("DOMContentLoaded",inkWatch);if(C.installMount)renderInstallBits();else if(C.install!==false)iosNudge();
+  iosPaint();css();cssInst();loadAds();renderFbButton();appCheck();if(C.updates)upInit();if(!inAppLinks.on){inAppLinks.on=true;inAppLinks();}if(document.body)inkWatch();else document.addEventListener("DOMContentLoaded",inkWatch);if(C.installMount)renderInstallBits();else if(C.install!==false)iosNudge();
   clearInterval(timer);timer=setInterval(rotate,C.rotateMs);
   document.addEventListener('click',function(e){
    var x=e.target.closest&&e.target.closest('[data-dk-feedback],[data-dk-install],[data-dk-apps]');if(!x)return;

@@ -1,5 +1,27 @@
 [
  {
+  "v": "1.0.4",
+  "urgent": false,
+  "items": [
+   {
+    "p": {
+     "pt": "Abrindo outro app nosso, o botão de instalar podia sumir",
+     "es": "Al abrir otra de nuestras apps, el botón de instalar podía desaparecer",
+     "en": "Opening another of our apps could hide the install button",
+     "ko": "우리 다른 앱을 열면 설치 단추가 안 보일 수 있었어요",
+     "zh": "打开我们的其他应用时，安装按钮可能不显示"
+    },
+    "f": {
+     "pt": "Agora o botão de instalar aparece",
+     "es": "Ahora el botón de instalar aparece",
+     "en": "The install button now shows",
+     "ko": "이제 설치 단추가 보여요",
+     "zh": "现在会显示安装按钮了"
+    }
+   }
+  ]
+ },
+ {
   "v": "1.0.3",
   "urgent": false,
   "items": [
