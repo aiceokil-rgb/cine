@@ -148,10 +148,19 @@ input[type=range]::-moz-range-track { height: 3px; background: var(--line); }
 input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--gold); }
 
 .toast {
-  position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 24px); transform: translateX(-50%);
+  position: fixed; left: 50%; bottom: calc(var(--dk-bottom, 56px) + 10px); transform: translateX(-50%);
   background: #1b1612; border: 1px solid var(--line); padding: 12px 18px; border-radius: 14px; font-size: 14px;
   z-index: 60; max-width: calc(100% - 32px); text-align: center;
 }
+
+/* 작은 재생 막대가 있으면 알림·‹ ›·"새 업데이트" 단추는 그 위로. 재생 화면·창에서는 업데이트 단추를 숨김 */
+.has-mini .toast { bottom: calc(var(--dk-bottom, 56px) + 82px); }
+.in-player .toast { bottom: calc(env(safe-area-inset-bottom) + 24px); }
+html.dk-dock body.has-mini #dk-nv.dk-nv-solo { bottom: calc(var(--dk-bottom) + 80px) !important; }
+html.dk-dock body #dk-upbar { bottom: calc(var(--dk-bottom) + 60px); }   /* 떠 있는 ‹ › 위 */
+html.dk-dock body.has-mini #dk-upbar { bottom: calc(var(--dk-bottom) + 132px); }
+body:has(#toast:not([hidden])) #dk-upbar { visibility: hidden; }
+html.dk-dock-off #dk-upbar, .in-player #dk-upbar { display: none; }
 
 /* 타이머 시트 */
 .sheet { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 40; display: flex; align-items: flex-end; justify-content: center; }
@@ -163,9 +172,9 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border: 0; bord
 .native #dlBtn { display: none; }
 
 /* ================= 2차: 탭·소리·수면·호흡 ================= */
-:root { --nav-h: 64px; --card: rgba(255, 245, 225, .045); }
-.tab { padding-bottom: calc(env(safe-area-inset-bottom) + var(--nav-h) + 24px); }
-.has-mini .tab { padding-bottom: calc(env(safe-area-inset-bottom) + var(--nav-h) + 96px); }
+:root { --nav-h: 56px; --card: rgba(255, 245, 225, .045); }
+.tab { padding-bottom: calc(var(--dk-bottom, 56px) + 60px); }   /* 띠·탭 높이는 kit 변수, +60 = 떠 있는 ‹ › 아래로 마지막 줄이 올라오게 */
+.has-mini .tab { padding-bottom: calc(var(--dk-bottom, 56px) + 136px); }
 .in-player .nav, .in-player .mini, .in-player .tab { display: none !important; }
 .page-title { font-family: var(--serif); font-weight: 500; font-size: 30px; margin: 8px 0 0; }
 .muted { color: var(--muted); }
@@ -178,7 +187,7 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border: 0; bord
 .nav {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
   display: grid; grid-template-columns: repeat(5, 1fr);
-  height: calc(var(--nav-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
+  height: calc(var(--nav-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);   /* 높이·아이콘·글자는 kit(.dk-tabs)가 덮어씀 */
   background: rgba(13, 11, 9, .92); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-top: 1px solid var(--line);
 }
 .nav button { display: grid; place-items: center; align-content: center; gap: 3px; font-size: 11px; color: var(--muted); }
@@ -187,7 +196,7 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border: 0; bord
 
 /* 작은 재생 막대 */
 .mini {
-  position: fixed; left: 10px; right: 10px; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 8px); z-index: 29;
+  position: fixed; left: 10px; right: 10px; bottom: calc(var(--dk-bottom, 56px) + 10px); z-index: 29;
   max-width: 540px; margin: 0 auto; display: flex; align-items: center; gap: 8px; padding: 8px;
   background: rgba(36, 29, 22, .94); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid rgba(217,178,106,.3); border-radius: 18px;
   box-shadow: 0 10px 30px rgba(0,0,0,.45);
@@ -372,20 +381,6 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border: 0; bord
 .how li::before { content: counter(how); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: var(--bg); background: var(--gold); margin-top: 1px; }
 .btn-gold.mail { margin-top: 12px; text-decoration: none; }
 
-/* 자체 광고: 탭 아래 작은 띠 하나 + 우리 앱 더 보기 */
-.house:empty { display: none; }
-.house { margin: 22px 0 6px; }
-.house-band, .more-item { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink);
-  background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; }
-.house-band img, .more-item img { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; flex: none; background: #000; }
-.house-band .h-txt, .more-item .h-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-.house-band b, .more-item b { font-size: 14px; font-weight: 600; }
-.house-band small, .more-item small { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.house-band i, .more-item i { font-style: normal; color: var(--gold); font-size: 20px; }
-.more-list { display: flex; flex-direction: column; gap: 10px; }
-.more-item small { white-space: normal; }
-#moreCard .chip.wide { margin-top: 12px; }
-
 /* 공용 부품(duriup-kit.js) 색을 앱에 맞춤 — 의견 보내기·아이폰 설치 안내 시트 */
 :root { --surf2: #17130f; --bd: rgba(243, 236, 224, .14); --bd2: rgba(243, 236, 224, .26); --t1: #f3ece0; --t2: #b5a993;
   --bg2: #1f1913; --green: #d9b26a; --onAccent: #1a140c; --greenT: rgba(217, 178, 106, .14); --greenB: rgba(217, 178, 106, .35); }
@@ -400,21 +395,6 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border: 0; bord
 /* 사용법 창 [KIL 1211] */
 #howSheet .sheet-box { max-height: 86vh; overflow-y: auto; }
 .how-close { width: 100%; margin-top: 18px; min-height: 48px; justify-content: center; }
-
-/* 새 버전 띠(앱-원칙 3): 탭 막대·작은 재생 막대 위, 크게 */
-.upd {
-  position: fixed; left: 10px; right: 10px; z-index: 45; max-width: 540px; margin: 0 auto;
-  bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px);
-  display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 16px;
-  background: linear-gradient(155deg, #f0d79e, #c99a4e); color: #2b1d0c; border-radius: 18px;
-  box-shadow: 0 12px 32px rgba(0,0,0,.5);
-}
-.upd[hidden] { display: none; }
-.upd b { flex: 1; font-size: 15px; line-height: 1.35; }
-#updGo { flex: none; min-height: 44px; padding: 0 16px; border-radius: 14px; background: #2b1d0c; color: #f0d79e; font-weight: 700; font-size: 14px; }
-.upd-x { flex: none; width: 40px; height: 44px; font-size: 18px; color: #2b1d0c; }
-#mini:not([hidden]) ~ #upd { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 86px); }   /* 작은 재생 막대 위로 */
-.in-player .upd { display: none; }   /* 재생 화면에서는 가리지 않고, 나오면 다시 */
 
 /* ================= 밝은 화면 [KIL 1213] =================
    기본은 어두운 영화관(저장값 없으면 dark). 밝게 = 따뜻한 크림·밝은 회색 바탕 + 같은 금색(글자로 쓸 땐 진하게).
@@ -437,8 +417,7 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border: 0; bord
 [data-theme=light] .nav { background: var(--navbg); }
 [data-theme=light] .mini { background: var(--minibg); border-color: rgba(132, 97, 42, .35); box-shadow: 0 10px 30px rgba(60,40,15,.15); }
 [data-theme=light] .mini-img, [data-theme=light] .pick-img, [data-theme=light] .thumb { background-color: var(--ph); }
-[data-theme=light] .tile, [data-theme=light] .card, [data-theme=light] .mix, [data-theme=light] .pat,
-[data-theme=light] .house-band, [data-theme=light] .more-item { box-shadow: 0 2px 10px rgba(60, 40, 15, .05); }
+[data-theme=light] .tile, [data-theme=light] .card, [data-theme=light] .mix, [data-theme=light] .pat { box-shadow: 0 2px 10px rgba(60, 40, 15, .05); }
 [data-theme=light] .card.ask { border-color: rgba(132, 97, 42, .45); }
 [data-theme=light] .pl-ic { background: linear-gradient(155deg, #f4ead6, #e6d6b6); border-color: rgba(132, 97, 42, .3); }
 [data-theme=light] .pl-ic svg { stroke: #7a5a26; color: #7a5a26; }
@@ -453,7 +432,6 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border: 0; bord
 [data-theme=light] .breath { background: radial-gradient(circle at 50% 40%, #ece2ef, var(--bg) 70%); }
 [data-theme=light] .breath-word { color: var(--ink); text-shadow: 0 1px 8px rgba(255, 250, 240, .8); }
 [data-theme=light] .breath-ring { border-color: rgba(132, 97, 42, .35); }
-[data-theme=light] .upd { box-shadow: 0 12px 32px rgba(60, 40, 15, .25); }
 /* 사진 위: 어두운 색 그대로 */
 [data-theme=light] .mode, [data-theme=light] .player {
   --ink: #f3ece0; --muted: #c9bda6; --gold: #d9b26a; --glass: rgba(20, 16, 12, .55); --line: rgba(243, 236, 224, .16); --bg: #0d0b09;
@@ -474,17 +452,13 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border: 0; bord
 .pg-head .page-title { margin: 0; line-height: 1.12; font-size: calc(clamp(19px, 5.8vw, 28px) / var(--tz, 1)); }   /* 오른쪽에 (?)·나가기가 있어 좁은 폰에서는 작게 [1225] */
 :lang(zh) { word-break: normal; }   /* 중국어는 띄어쓰기가 없어 keep-all 이면 아이폰에서 줄이 안 바뀌고 옆으로 넘침 [실측 1225] */
 
-/* ‹ › 는 머리줄 왼쪽 — 떠 있으면 카드 제목·시각 단추를 가림 [검증실 1226]. 길게 굴려도 누를 수 있게 머리줄을 위에 붙여 둔다 */
+/* 머리줄((?)·나가기)은 길게 굴려도 누를 수 있게 위에 붙여 둔다 [검증실 1226] */
 .tab > .top {
   position: sticky; top: 0; z-index: 20; gap: 8px; background: var(--bg);
   margin: calc(-12px - env(safe-area-inset-top)) -16px 0; padding: calc(env(safe-area-inset-top) + 10px) 16px 6px; min-height: 60px;
 }
-#dkNav { flex: none; }
 .tab > .top > .brand, .tab > .top > .pg-head { margin-right: auto; }
-@media (max-width: 430px) {
-  .nv-on .tab > .top .brand-logo { display: none; }
-  .nv-on .pg-head .page-title { font-size: calc(clamp(17px, 4.9vw, 21px) / var(--tz, 1)); }   /* 두 줄이 돼도 머리줄 높이 그대로 */
-}
+@media (max-width: 430px) { .pg-head .page-title { font-size: calc(clamp(17px, 4.9vw, 21px) / var(--tz, 1)); } }   /* 긴 제목(Sons de fundo)이 머리줄 높이를 키우지 않게 */
 #alarmCard { scroll-margin-top: calc(env(safe-area-inset-top) + 72px); }
 
 /* 매주 새 곡 표 [1219] */

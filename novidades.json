@@ -1,0 +1,40 @@
+[
+ {
+  "v": "1.0.3",
+  "urgent": false,
+  "items": [
+   {
+    "p": {
+     "pt": "A parte de baixo da tela era diferente em cada um dos nossos apps",
+     "es": "La parte de abajo de la pantalla era distinta en cada una de nuestras apps",
+     "en": "The bottom of the screen was different in each of our apps",
+     "ko": "화면 아래 모양이 우리 앱마다 달랐어요",
+     "zh": "我们各个应用的屏幕底部样子都不一样"
+    },
+    "f": {
+     "pt": "Abas, faixa de outros apps e ‹ › agora no mesmo lugar; ‹ › fica embaixo à esquerda",
+     "es": "Pestañas, franja de otras apps y ‹ › ahora en el mismo sitio; ‹ › está abajo a la izquierda",
+     "en": "Tabs, the other-apps strip and ‹ › are now in the same place; ‹ › is at the bottom left",
+     "ko": "아래 탭·홍보 띠·‹ › 를 같은 자리로 맞췄어요. ‹ › 는 왼쪽 아래에 있어요",
+     "zh": "底部标签、推荐条和 ‹ › 现在位置统一；‹ › 在左下方"
+    }
+   },
+   {
+    "p": {
+     "pt": "A versão nova podia entrar sem você saber",
+     "es": "La versión nueva podía entrar sin que lo supieras",
+     "en": "A new version could arrive without you knowing",
+     "ko": "새 버전이 모르는 사이에 바뀔 수 있었어요",
+     "zh": "新版本可能在你不知情时就换上了"
+    },
+    "f": {
+     "pt": "Agora você vê o que mudou e só atualiza quando tocar em Atualizar",
+     "es": "Ahora ves qué cambió y solo se actualiza cuando tocas Actualizar",
+     "en": "Now you see what changed, and it updates only when you tap Update",
+     "ko": "무엇이 바뀌는지 먼저 보고, [업데이트]를 누를 때만 바뀌어요",
+     "zh": "现在会先告诉你改了什么，点“更新”后才会更换"
+    }
+   }
+  ]
+ }
+]

@@ -146,7 +146,6 @@ function recommendedMode() {
 }
 
 // ---------- 탭 ----------
-const UPD = { ready: false, closedOn: null };   // 새 버전 띠 상태
 function showTab(name) {
   S.tab = name;
   $$('.tab').forEach((el) => (el.hidden = el.id !== 'tab-' + name));
@@ -154,34 +153,18 @@ function showTab(name) {
   window.scrollTo(0, 0);
   if (window.DuriupKit) DuriupKit.navTab(name);   // 뒤로 가기 = 바로 전 탭(kit nav)
   ({ home: renderHome, music: renderMusic, sounds: renderSounds, sleep: renderSleep, info: renderInfo })[name]();
-  renderHouse(name); moveHead(name);
-  if (UPD.ready && UPD.closedOn !== name) $('#upd').hidden = false;   // 닫아도 다른 탭에서 다시(앱-원칙 3)
-}
-
-// ---------- 서로 광고 띠: 공용 kit 띠 하나(#dkStrip)를 지금 탭 아래 자리로 옮긴다 [1128 공동지시] ----------
-function renderHouse(name) {
-  const slot = $(`#tab-${name} [data-house]`), strip = $('#dkStrip');
-  if (slot && strip && strip.parentNode !== slot) slot.appendChild(strip);
+  moveHead(name);
 }
 
 // 머리줄 단추 (?)·나가기도 하나(#dkHead)를 지금 탭 머리줄 오른쪽으로 옮긴다 — 모든 탭에 있게 [검증실 1224]
 function moveHead(name) {
   const top = $(`#tab-${name} > .top`), head = $('#dkHead');
   if (top && head && head.parentNode !== top) top.appendChild(head);
-  const nv = $('#dkNav');   // ‹ › 는 왼쪽
-  if (top && nv && nv.parentNode !== top) top.insertBefore(nv, top.firstChild);
 }
-// ‹ › 가 둘 다 갈 곳이 없으면(막 들어온 홈) 숨기고 로고를 보인다. 좁은 폰에서는 ‹ › 가 로고 자리에 들어간다(style.css .nv-on) [1226]
-function syncNav() {
-  const nv = $('#dkNav'), on = !!nv.querySelector('button:not(:disabled)');
-  nv.hidden = !on;
-  document.body.classList.toggle('nv-on', on);
-}
-new MutationObserver(syncNav).observe($('#dkNav'), { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] });
 
 // ---------- 정보: 채널·사용법·문의 ----------
 const CONTACT = 'contato@duriup.com.br';
-const APP_VERSION = '1.0.2';
+const APP_VERSION = '1.0.3';   // sw.js 의 v · novidades.json 맨 앞 판과 같게
 const SHARE_URL = 'https://cine.duriup.com.br/';
 const SHARE_TEXT = {
   pt: 'Música de cinema para focar, relaxar e dormir — grátis, no navegador:',
@@ -1038,8 +1021,6 @@ document.addEventListener('click', (e) => {
     case 'fullBtn': if (NATIVE && NATIVE.openFullScreenPermission) NATIVE.openFullScreenPermission(); break;
     case 'breathClose': closeBreath(); break;
     case 'howClose': $('#howSheet').hidden = true; break;
-    case 'updGo': location.reload(); break;
-    case 'updX': $('#upd').hidden = true; UPD.closedOn = S.tab; break;
     case 'breathGo': runBreath(); break;
     case 'breathStop': stopBreath(); renderBreathSetup(); break;
     case 'cueBtn': B.cue = !B.cue; store.set('breathCue', B.cue); renderBreathSetup(); break;
@@ -1255,13 +1236,16 @@ function renderWeekly() {
     DuriupKit.init({
       app: 'cine', appName: 'Cinema Ballad', lang: () => S.lang,
       houseUrl: 'https://sortemax.duriup.com.br/house-ads.json', houseFallback: fallback,
-      email: CONTACT, stripMount: '#dkStrip', storePrefix: 'cs_dk_',
+      email: CONTACT, storePrefix: 'cs_dk_',
+      // kit 1.5 [KIL 1227]: 아래 탭 56px·홍보 띠·‹ › 는 kit 가 자리를 정함. 재생 화면·호흡에서는 띠를 숨기고 업데이트 창도 미룸
+      tabs: '#nav', dockHide: () => document.body.classList.contains('in-player'),
+      updates: NATIVE ? null : { notes: 'novidades.json', busy: () => document.body.classList.contains('in-player') },
       // 설치 띠·줄(1208 기획부): 안드로이드 앱 안은 끔. appStart = manifest start_url 의 표시(아이콘으로 열면 "앱 있음")
       installMount: '#dkInstall', icon: 'icons/icon-192.png', appStart: 'source=pwa', install: !NATIVE,
       // 방문 통계(GA, kit 기본 측정 ID)·꼬리표 ?src= — 공개 웹판에서만. 안드로이드 앱·로컬 미리보기는 끔 [1130 공동지시, 처리방침 웹판 단락]
       stats: !NATIVE && location.hostname === 'cine.duriup.com.br',
       // 뒤로 가기 = 바로 전 단계(kit nav, 웹앱 공통 주의): 열린 창·재생 화면·호흡을 닫고, 없으면 바로 전 탭, 홈에서만 나감 [실측 1210 개인폰: 재생 화면에서 뒤로 = 앱 나감]
-      nav: { home: 'home', direct: true, arrows: 'head', arrowsHead: '#dkNav', tab: S.tab, overlays: ['#howSheet', '#timerSheet', '#alarmSoundSheet', '#mixSheet', '#breath', '#player'], showTab: (id) => showTab(id) }
+      nav: { home: 'home', direct: true, tab: S.tab, overlays: ['#howSheet', '#timerSheet', '#alarmSoundSheet', '#mixSheet', '#breath', '#player'], showTab: (id) => showTab(id) }
     });
     // kit 가 뒤로 가기로 창을 닫을 때는 hidden 만 바꾼다 → 단추로 닫을 때와 같은 정리를 여기서
     const onHide = (sel, fn) => new MutationObserver(() => { if ($(sel).hidden) fn(); }).observe($(sel), { attributes: true, attributeFilter: ['hidden'] });
@@ -1278,23 +1262,17 @@ function renderWeekly() {
       version: APP_VERSION, toast: (m, long) => toast(m, false)
     });
     DuriupKit.mountHead({ mount: '#dkHead', help: openHow });   // 머리줄 (?) = 사용법 창 · 테마 · 언어 [KIL 1213]
-    renderHouse(S.tab); moveHead(S.tab);
+    moveHead(S.tab);
   }
   checkWake();
   if (S.bed.on) saveBed();
   if (!checkBed() && new URLSearchParams(location.search).get('go') === 'sono') showTab('sleep');
   if (S.alarm.on) saveAlarm();          // 앱을 새로 깔았어도 알람을 다시 맞춘다
-  // 새 버전 알림(앱-원칙 3) [KIL 1211]: 열어 둔 채로 돌아오면 sw.js 를 다시 확인 → 새 판이 자리 잡으면(controllerchange) 아래 큰 띠.
-  // 저절로 새로 고치지 않는다(듣던 음악이 끊김) — [새로 고치기] 를 누를 때만
+  // 새 판 알림·업데이트 창은 kit 가 맡는다(updates + kit/dk-sw.js): [업데이트]를 누를 때만 바뀐다(듣던 음악이 저절로 끊기지 않게).
+  // 여기서는 등록하고, 열어 둔 채로 오래 두어도 새 판을 찾게 30분마다 확인만 한다
   if (!NATIVE && 'serviceWorker' in navigator) {
-    const hadCtrl = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.register('sw.js').then((reg) => {
-      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
       setInterval(() => reg.update().catch(() => {}), 30 * 60 * 1000);
     }).catch(() => {});
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (!hadCtrl || UPD.ready) return;
-      UPD.ready = true; UPD.closedOn = null; $('#upd').hidden = false;
-    });
   }
 })();

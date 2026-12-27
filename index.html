@@ -21,7 +21,6 @@
 <!-- 홈 -->
 <main id="tab-home" class="screen tab">
   <header class="top">
-    <span id="dkNav" hidden></span><!-- ‹ › 뒤로·앞으로(kit). (?)·나가기와 같이 지금 탭 머리줄로 옮겨 다님 [KIL 1226 고칠것] -->
     <div class="brand"><img class="brand-logo" src="img/channel-logo.webp" alt=""> Cinema Ballad</div>
     <span id="dkHead"></span><!-- 머리줄 단추 = kit: (?) 사용법 · Sair(나가기), 모든 앱 같은 모양 [KIL 1219]. 테마·언어는 더 보기 줄 -->
   </header>
@@ -43,8 +42,6 @@
   <h3 class="sec-title" data-i18n="todayPicks"></h3>
   <div id="picks" class="carousel"></div>
 
-  <div class="house" data-house></div>
-
   <footer class="foot">
     <a id="ytLink" target="_blank" rel="noopener" data-i18n="channel" hidden></a>
     <span id="ytSep" hidden>·</span>
@@ -60,9 +57,7 @@
   <header class="top"><div class="pg-head"><img class="brand-logo" src="img/channel-logo.webp" alt="Cinema Ballad"><h2 class="page-title" data-i18n="musicTitle"></h2></div></header>
   <p id="musicCount" class="hint"></p><!-- 곡 수는 머리줄 아래로 — 오른쪽은 (?)·나가기 자리 [1225] -->
   <div id="musicCats" class="cats"></div>
-  <div id="trackList" class="track-list"></div>
-  <div class="house" data-house></div>
-</main>
+  <div id="trackList" class="track-list"></div></main>
 
 <!-- 소리 -->
 <main id="tab-sounds" class="screen tab" hidden>
@@ -72,9 +67,7 @@
   <p id="brainHint" class="hint gold" data-i18n="brainHint" hidden></p>
   <div id="activePanel" class="active-panel" hidden></div>
   <div id="soundGrid" class="plaques"></div>
-  <div id="mixList" class="mix-list" hidden></div>
-  <div class="house" data-house></div>
-</main>
+  <div id="mixList" class="mix-list" hidden></div></main>
 
 <!-- 수면 -->
 <main id="tab-sleep" class="screen tab" hidden>
@@ -82,9 +75,7 @@
   <section id="sleepNow" class="card sleep-now"></section>
   <section id="bedCard" class="card"></section>
   <section id="alarmCard" class="card"></section>
-  <section id="sleepStats" class="card"></section>
-  <div class="house" data-house></div>
-</main>
+  <section id="sleepStats" class="card"></section></main>
 
 <!-- Mais(더 보기): 공용 kit 1.4 줄 목록(모든 앱 같은 틀, 1208 기획부). 채널 카드는 kit 자리 C(card), 사용법은 도움말 "사용법 다시 보기" 창(#howSheet) [KIL 1211] -->
 <main id="tab-info" class="screen tab" hidden>
@@ -100,9 +91,7 @@
       <span data-i18n="subscribe"></span>
     </a>
   </section>
-  </div>
-  <div class="house" data-house></div>
-</main>
+  </div></main>
 
 <!-- 작은 재생 막대 -->
 <div id="mini" class="mini" hidden>
@@ -207,12 +196,6 @@
     <button id="howClose" class="chip wide how-close" data-i18n="close"></button>
   </div>
 </div>
-<!-- 새 버전 띠(앱-원칙 3): 서비스 워커가 바뀌면 화면 아래 큰 띠, 닫아도 다른 탭에서 다시 -->
-<div id="upd" class="upd" hidden>
-  <b data-i18n="updTxt"></b>
-  <button id="updGo" data-i18n="updBtn"></button>
-  <button id="updX" class="upd-x" data-i18n-label="close">✕</button>
-</div>
 <div id="timerSheet" class="sheet" hidden>
   <div class="sheet-box">
     <p class="sheet-title" data-i18n="timer"></p>
@@ -236,12 +219,9 @@
   </div>
 </div>
 
-<!-- 서로 광고 띠(공용 kit) — 하나를 지금 보이는 탭 아래 자리([data-house])로 옮겨 쓴다 -->
-<div id="dkStrip"></div>
-
 <div id="toast" class="toast" hidden></div>
 
-<script src="kit/duriup-kit.js?v=1421"></script>
+<script src="kit/duriup-kit.js?v=1500"></script>
 <script src="i18n.js"></script>
 <script src="ambient.js"></script>
 <script src="app.js"></script>
