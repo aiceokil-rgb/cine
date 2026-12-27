@@ -1,5 +1,27 @@
 [
  {
+  "v": "1.0.5",
+  "urgent": false,
+  "items": [
+   {
+    "p": {
+     "pt": "Em iPhones mais antigos, o fundo de alguns avisos sumia",
+     "es": "En iPhones antiguos, desaparecía el fondo de algunos avisos",
+     "en": "On older iPhones some notices lost their background",
+     "ko": "옛 아이폰에서 설치 띠 같은 칸의 바탕색이 빠졌어요",
+     "zh": "在较旧的 iPhone 上，部分提示框没有底色"
+    },
+    "f": {
+     "pt": "Agora aparece direito",
+     "es": "Ahora se ve bien",
+     "en": "They now show correctly",
+     "ko": "이제 제대로 보여요",
+     "zh": "现在显示正常了"
+    }
+   }
+  ]
+ },
+ {
   "v": "1.0.4",
   "urgent": false,
   "items": [
