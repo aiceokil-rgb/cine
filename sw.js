@@ -1,15 +1,15 @@
 // 고칠 때마다 아래 v 를 올린다(app.js 의 APP_VERSION · novidades.json 맨 앞 판과 같게). 안 올리면 설치한 사람에게 새 판이 안 감.
 // 화면 파일은 kit 공용 워커(dk-sw)가 "꽂힌 판"에서 꺼낸다 — 새 판은 [업데이트]를 누를 때 들어간다 [KIL 1227]
-importScripts('/kit/dk-sw.js?v=1504');
+importScripts('/kit/dk-sw.js?v=1505');
 const AUDIO = 'cine-audio-v1';
 const SND = 'cine-snd-v1';   // 한 번 들은 배경 소리 파일 [1223]
 const IMG = 'cine-img-v1';   // 본 그림은 남겨 두어 인터넷 없이도 빈 칸이 안 나오게 [1222]
 // 곡·배경 소리·그림·영상은 판과 따로(아래 listener 가 맡음)
 const MEDIA_PATH = /\/(audio|snd|img|video|weekly)\//;
 dkSW({
-  app: 'cine', v: '1.0.7',
+  app: 'cine', v: '1.0.8',
   // 페이지가 실제로 부르는 주소 그대로(?v 포함). js·css 는 빠짐없이
-  shell: ['/', '/index.html', '/style.css', '/kit/duriup-kit.js?v=1504', '/i18n.js', '/ambient.js', '/app.js',
+  shell: ['/', '/index.html', '/style.css', '/kit/duriup-kit.js?v=1505', '/i18n.js', '/ambient.js', '/app.js',
     '/manifest.json', '/data/tracks.json', '/data/house-ads.json', '/icons/icon-192.png', '/icons/qr-cine.svg'],
   old: (k) => /^cine-shell-/.test(k),   // 옛 셸 캐시만 지움(곡·소리·그림 캐시는 남김)
   live: (u) => MEDIA_PATH.test(u.pathname)
