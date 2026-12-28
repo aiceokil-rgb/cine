@@ -217,6 +217,14 @@ html.dk-dock-off #dk-upbar, .in-player #dk-upbar { display: none; }
 .mini-txt b { font-weight: 600; font-size: 14px; }
 .mini-txt small { color: var(--muted); font-size: 12px; }
 .mini-play { width: 44px; height: 44px; border-radius: 50%; background: var(--ink); display: grid; place-items: center; flex: none; }
+.bg-off { display: flex; align-items: center; gap: 10px; align-self: center; max-width: 100%; margin-top: 14px; }
+.bg-off[hidden] { display: none; }
+.bg-off span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: 13px; }
+.bg-off b { flex: none; color: var(--gold); font-weight: 600; font-size: 13px; }
+.bg-off b::after { content: ' ✕'; }
+.sheet-x { float: right; width: 44px; height: 44px; margin: -10px -6px 0 8px; font-size: 18px; color: var(--muted); }
+.mini-x { width: 36px; height: 44px; margin: 0 -6px 0 -4px; display: grid; place-items: center; flex: none; }
+.mini-x svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; }
 .mini-play svg { width: 18px; height: 18px; fill: var(--bg); }
 .mini-play .i-pause, .playing .mini-play .i-play { display: none; }
 .playing .mini-play .i-pause { display: block; }
@@ -354,7 +362,7 @@ body.sleep-dim .mini { display: none; }
 .run .nl + p { margin-top: 10px; }
 .run .out.big { margin-top: 14px; }
 .bed-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.bed-row .sel { flex: 1; width: auto; margin: 0; }
+.bed-row .time-in { flex: 1; width: auto; min-width: 185px; margin: 0; padding: 8px 12px; font-size: 22px; text-align: center; }
 .bed-row .out { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* 한 줄 고르는 칸 + 아래에서 올라오는 창 [KIL 1227] */

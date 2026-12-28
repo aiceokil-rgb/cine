@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Duriup//Cinema Ballad//PT
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:bedtime@cine.duriup.com.br
+DTSTAMP:20261223T120000Z
+DTSTART:20261223T044000
+DURATION:PT15M
+RRULE:FREQ=DAILY
+SUMMARY:Cinema Ballad 와 잠잘 시간
+DESCRIPTION:링크를 누르면 잔잔한 음악이 열려요: https://ci
+ ne.duriup.com.br/?go=sono&src=agenda
+URL:https://cine.duriup.com.br/?go=sono&src=agenda
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Cinema Ballad 와 잠잘 시간
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+END:VCALENDAR

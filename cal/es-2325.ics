@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Duriup//Cinema Ballad//PT
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:bedtime@cine.duriup.com.br
+DTSTAMP:20261223T120000Z
+DTSTART:20261223T232500
+DURATION:PT15M
+RRULE:FREQ=DAILY
+SUMMARY:Hora de dormir con Cinema Ballad
+DESCRIPTION:Toca el enlace para abrir tu música tranquila: https://cine.
+ duriup.com.br/?go=sono&src=agenda
+URL:https://cine.duriup.com.br/?go=sono&src=agenda
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Hora de dormir con Cinema Ballad
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+END:VCALENDAR

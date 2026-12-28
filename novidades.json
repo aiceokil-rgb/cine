@@ -1,168 +1,240 @@
 [
-{
- "v": "1.0.11",
- "urgent": false,
- "items": [
-  {
-   "p": {
-    "pt": "Na aba Sono, a música começava antes de você escolher",
-    "es": "En Sueño, la música empezaba antes de elegir",
-    "en": "On the Sleep tab, music started before you could choose",
-    "ko": "수면 탭에서 고르기도 전에 음악이 시작됐어요",
-    "zh": "“睡眠”页还没选好就开始播放了"
+ {
+  "v": "1.0.12",
+  "urgent": false,
+  "items": [
+   {
+    "p": {
+     "pt": "A hora do lembrete para dormir não mudava com o tempo que você escolhia",
+     "es": "La hora del recordatorio no cambiaba con el tiempo que elegías",
+     "en": "The bedtime reminder time didn't follow the sleep time you chose",
+     "ko": "잠잘 시간 알림 시각이 고른 끌 시간을 따라가지 않았어요",
+     "zh": "睡前提醒时间不随所选时长变化"
+    },
+    "f": {
+     "pt": "Agora ela vira “agora + o tempo escolhido”, e você ainda pode mudar",
+     "es": "Ahora pasa a ser “ahora + el tiempo elegido”, y puedes cambiarla",
+     "en": "It now becomes “now + the chosen time”, and you can still edit it",
+     "ko": "이제 ‘지금 + 고른 시간’으로 바로 바뀌고, 눌러서 고칠 수 있어요",
+     "zh": "现在会变成“当前时间+所选时长”,仍可手动修改"
+    }
    },
-   "f": {
-    "pt": "Agora escolha o que ouvir e quando desligar, depois toque em Começar a dormir",
-    "es": "Ahora elige qué oír y cuándo apagar, y toca Empezar a dormir",
-    "en": "Now pick what to hear and when to stop, then tap Start sleeping",
-    "ko": "이제 들을 것과 끌 때를 고른 뒤 [잠들기 시작]을 눌러요",
-    "zh": "现在先选听什么、何时关闭,再点“开始入睡”"
-   }
-  },
-  {
-   "p": {
-    "pt": "Havia muitos botões em fila, alguns cortados",
-    "es": "Había muchos botones en fila, algunos cortados",
-    "en": "Long rows of buttons were cut off",
-    "ko": "단추가 줄줄이 늘어서 잘려 보였어요",
-    "zh": "一排按钮太多,有的被截断"
+   {
+    "p": {
+     "pt": "No navegador só havia alguns horários para o lembrete",
+     "es": "En el navegador solo había algunas horas para el recordatorio",
+     "en": "In the browser only a few reminder times were offered",
+     "ko": "웹에서는 알림 시각을 몇 개 중에서만 고를 수 있었어요",
+     "zh": "网页版只能选几个固定的提醒时间"
+    },
+    "f": {
+     "pt": "Escolha qualquer horário das 24 horas (de 5 em 5 minutos)",
+     "es": "Elige cualquier hora de las 24 (cada 5 minutos)",
+     "en": "Pick any time of the day (in 5-minute steps)",
+     "ko": "24시간 중 아무 시각이나 고를 수 있어요(5분 단위)",
+     "zh": "24小时内任意时间可选(每5分钟)"
+    }
    },
-   "f": {
-    "pt": "Início e listas com novo visual, mais limpos",
-    "es": "Inicio y listas con un diseño más limpio",
-    "en": "Cleaner home screen and lists",
-    "ko": "첫 화면과 목록을 깔끔하게 새로 꾸몄어요",
-    "zh": "首页和列表改得更清爽"
-   }
-  }
- ]
-},
-{
- "v": "1.0.10",
- "urgent": false,
- "items": [
-  {
-   "p": {
-    "pt": "No iPhone apareciam avisos que eram só do Android",
-    "es": "En iPhone aparecían avisos que eran solo de Android",
-    "en": "iPhone showed update notes meant only for Android",
-    "ko": "아이폰에 안드로이드 전용 안내가 보였어요",
-    "zh": "iPhone 上会显示仅适用于安卓的说明"
+   {
+    "p": {
+     "pt": "A barra de baixo (só sons de fundo) não saía da tela",
+     "es": "La barra de abajo (solo sonidos) no se quitaba",
+     "en": "The bottom bar (background sounds only) couldn't be removed",
+     "ko": "아래 ‘배경 소리만’ 띠를 없앨 수 없었어요",
+     "zh": "底部的“仅背景声”条无法关闭"
+    },
+    "f": {
+     "pt": "Agora o ✕ desliga os sons e fecha a barra",
+     "es": "Ahora la ✕ apaga los sonidos y cierra la barra",
+     "en": "Now ✕ turns the sounds off and closes the bar",
+     "ko": "이제 ✕ 를 누르면 소리가 꺼지고 띠가 사라져요",
+     "zh": "现在点 ✕ 即可关闭声音并收起"
+    }
    },
-   "f": {
-    "pt": "Agora cada aparelho vê só o que é dele",
-    "es": "Ahora cada teléfono ve solo lo suyo",
-    "en": "Each phone now sees only what applies to it",
-    "ko": "이제 내 휴대폰에 맞는 것만 보여요",
-    "zh": "现在每部手机只看到与自己有关的内容"
+   {
+    "p": {
+     "pt": "Não dava para desligar só os sons de fundo nem fechar algumas janelas",
+     "es": "No se podían apagar solo los sonidos de fondo ni cerrar algunas ventanas",
+     "en": "You couldn't turn off just the background sounds or close some windows",
+     "ko": "배경 소리만 끄거나 창을 닫기 어려웠어요",
+     "zh": "无法只关闭背景声,有些窗口不好关"
+    },
+    "f": {
+     "pt": "Botão para desligar os sons de fundo, ✕ nas janelas e opção de apagar músicas baixadas",
+     "es": "Botón para apagar los sonidos de fondo, ✕ en las ventanas y opción de borrar descargas",
+     "en": "A button to turn off background sounds, ✕ on windows, and a way to remove downloads",
+     "ko": "‘배경 소리 끄기’ 단추, 창마다 ✕, 받아 둔 곡 지우기를 넣었어요",
+     "zh": "新增关闭背景声按钮、窗口 ✕,并可删除已下载音乐"
+    }
    }
-  }
- ]
-},
-{
- "v": "1.0.9",
- "urgent": false,
- "items": [
-  {
-   "os": "android", "p": {
-    "pt": "Ao abrir o menu ⋮, a dica de instalação ficava escondida",
-    "es": "Al abrir el menú ⋮, la indicación quedaba tapada",
-    "en": "Opening the ⋮ menu covered the install hint",
-    "ko": "⋮ 메뉴를 열면 설치 안내 글이 가려졌어요",
-    "zh": "打开 ⋮ 菜单后安装提示被挡住"
+  ]
+ },
+ {
+  "v": "1.0.11",
+  "urgent": false,
+  "items": [
+   {
+    "p": {
+     "pt": "Na aba Sono, a música começava antes de você escolher",
+     "es": "En Sueño, la música empezaba antes de elegir",
+     "en": "On the Sleep tab, music started before you could choose",
+     "ko": "수면 탭에서 고르기도 전에 음악이 시작됐어요",
+     "zh": "“睡眠”页还没选好就开始播放了"
+    },
+    "f": {
+     "pt": "Agora escolha o que ouvir e quando desligar, depois toque em Começar a dormir",
+     "es": "Ahora elige qué oír y cuándo apagar, y toca Empezar a dormir",
+     "en": "Now pick what to hear and when to stop, then tap Start sleeping",
+     "ko": "이제 들을 것과 끌 때를 고른 뒤 [잠들기 시작]을 눌러요",
+     "zh": "现在先选听什么、何时关闭,再点“开始入睡”"
+    }
    },
-   "f": {
-    "pt": "A dica agora fica abaixo do menu e continua à vista",
-    "es": "La indicación ahora queda debajo del menú y sigue a la vista",
-    "en": "The hint now sits below the menu and stays visible",
-    "ko": "안내 글을 메뉴 아래에 두어 계속 보여요",
-    "zh": "提示移到菜单下方，一直看得见"
+   {
+    "p": {
+     "pt": "Havia muitos botões em fila, alguns cortados",
+     "es": "Había muchos botones en fila, algunos cortados",
+     "en": "Long rows of buttons were cut off",
+     "ko": "단추가 줄줄이 늘어서 잘려 보였어요",
+     "zh": "一排按钮太多,有的被截断"
+    },
+    "f": {
+     "pt": "Início e listas com novo visual, mais limpos",
+     "es": "Inicio y listas con un diseño más limpio",
+     "en": "Cleaner home screen and lists",
+     "ko": "첫 화면과 목록을 깔끔하게 새로 꾸몄어요",
+     "zh": "首页和列表改得更清爽"
+    }
    }
-  }
- ]
-},
-{
- "v": "1.0.8",
- "urgent": false,
- "items": [
-  {
-   "os": "android", "p": {
-    "pt": "Ao abrir de dentro de outro app, o botão Instalar só repetia o aviso",
-    "es": "Al abrir desde otra app, el botón Instalar solo repetía el aviso",
-    "en": "Opened from another app, the Install button only repeated a popup",
-    "ko": "다른 앱 안에서 열면 [설치]를 눌러도 알림창만 되풀이됐어요",
-    "zh": "从其他应用内打开时，点“安装”只是反复弹窗"
+  ]
+ },
+ {
+  "v": "1.0.10",
+  "urgent": false,
+  "items": [
+   {
+    "p": {
+     "pt": "No iPhone apareciam avisos que eram só do Android",
+     "es": "En iPhone aparecían avisos que eran solo de Android",
+     "en": "iPhone showed update notes meant only for Android",
+     "ko": "아이폰에 안드로이드 전용 안내가 보였어요",
+     "zh": "iPhone 上会显示仅适用于安卓的说明"
+    },
+    "f": {
+     "pt": "Agora cada aparelho vê só o que é dele",
+     "es": "Ahora cada teléfono ve solo lo suyo",
+     "en": "Each phone now sees only what applies to it",
+     "ko": "이제 내 휴대폰에 맞는 것만 보여요",
+     "zh": "现在每部手机只看到与自己有关的内容"
+    }
+   }
+  ]
+ },
+ {
+  "v": "1.0.9",
+  "urgent": false,
+  "items": [
+   {
+    "os": "android",
+    "p": {
+     "pt": "Ao abrir o menu ⋮, a dica de instalação ficava escondida",
+     "es": "Al abrir el menú ⋮, la indicación quedaba tapada",
+     "en": "Opening the ⋮ menu covered the install hint",
+     "ko": "⋮ 메뉴를 열면 설치 안내 글이 가려졌어요",
+     "zh": "打开 ⋮ 菜单后安装提示被挡住"
+    },
+    "f": {
+     "pt": "A dica agora fica abaixo do menu e continua à vista",
+     "es": "La indicación ahora queda debajo del menú y sigue a la vista",
+     "en": "The hint now sits below the menu and stays visible",
+     "ko": "안내 글을 메뉴 아래에 두어 계속 보여요",
+     "zh": "提示移到菜单下方，一直看得见"
+    }
+   }
+  ]
+ },
+ {
+  "v": "1.0.8",
+  "urgent": false,
+  "items": [
+   {
+    "os": "android",
+    "p": {
+     "pt": "Ao abrir de dentro de outro app, o botão Instalar só repetia o aviso",
+     "es": "Al abrir desde otra app, el botón Instalar solo repetía el aviso",
+     "en": "Opened from another app, the Install button only repeated a popup",
+     "ko": "다른 앱 안에서 열면 [설치]를 눌러도 알림창만 되풀이됐어요",
+     "zh": "从其他应用内打开时，点“安装”只是反复弹窗"
+    },
+    "f": {
+     "pt": "Agora uma seta aponta para o menu ⋮ e mostra o que tocar",
+     "es": "Ahora una flecha señala el menú ⋮ y dice qué tocar",
+     "en": "Now an arrow points to the ⋮ menu and shows what to tap",
+     "ko": "이제 화살표가 ⋮ 를 가리키고 누를 이름을 알려줘요",
+     "zh": "现在箭头指向 ⋮ 菜单并告诉你点哪里"
+    }
+   }
+  ]
+ },
+ {
+  "v": "1.0.7",
+  "urgent": false,
+  "items": [
+   {
+    "p": {
+     "pt": "Uma caixa vazia aparecia em volta do botão de instalar",
+     "es": "Aparecía un recuadro vacío alrededor del botón de instalar",
+     "en": "An empty box showed around the install button",
+     "ko": "설치 단추 둘레에 빈 테두리 상자가 보였어요",
+     "zh": "安装按钮周围出现空白边框"
+    },
+    "f": {
+     "pt": "Agora só o botão aparece",
+     "es": "Ahora solo se ve el botón",
+     "en": "Now only the button shows",
+     "ko": "이제 단추만 보여요",
+     "zh": "现在只显示按钮"
+    }
+   }
+  ]
+ },
+ {
+  "v": "1.0.6",
+  "urgent": false,
+  "items": [
+   {
+    "p": {
+     "pt": "As setas ‹ › cobriam textos e botões",
+     "es": "Las flechas ‹ › tapaban textos y botones",
+     "en": "The ‹ › arrows covered text and buttons",
+     "ko": "‹ › 화살표가 글과 단추를 가렸어요",
+     "zh": "‹ › 箭头挡住了文字和按钮"
+    },
+    "f": {
+     "pt": "Somem na primeira tela e saem da frente nas outras",
+     "es": "Desaparecen en la primera pantalla y no estorban en las demás",
+     "en": "Hidden on the first screen and out of the way elsewhere",
+     "ko": "첫 화면에서는 숨고, 다른 화면에서는 굴리기 전에 비켜요",
+     "zh": "首页不显示，其他页面不再遮挡"
+    }
    },
-   "f": {
-    "pt": "Agora uma seta aponta para o menu ⋮ e mostra o que tocar",
-    "es": "Ahora una flecha señala el menú ⋮ y dice qué tocar",
-    "en": "Now an arrow points to the ⋮ menu and shows what to tap",
-    "ko": "이제 화살표가 ⋮ 를 가리키고 누를 이름을 알려줘요",
-    "zh": "现在箭头指向 ⋮ 菜单并告诉你点哪里"
+   {
+    "p": {
+     "pt": "Em telas estreitas, o aviso de instalar ficava alto",
+     "es": "En pantallas estrechas, el aviso de instalar era muy alto",
+     "en": "On narrow phones the install notice was too tall",
+     "ko": "좁은 폰에서 설치 띠가 두 줄로 커졌어요",
+     "zh": "窄屏手机上安装提示太高"
+    },
+    "f": {
+     "pt": "Agora cabe em uma linha",
+     "es": "Ahora cabe en una línea",
+     "en": "Now it fits in one row",
+     "ko": "이제 한 줄이에요",
+     "zh": "现在只占一行"
+    }
    }
-  }
- ]
-},
-{
- "v": "1.0.7",
- "urgent": false,
- "items": [
-  {
-   "p": {
-    "pt": "Uma caixa vazia aparecia em volta do botão de instalar",
-    "es": "Aparecía un recuadro vacío alrededor del botón de instalar",
-    "en": "An empty box showed around the install button",
-    "ko": "설치 단추 둘레에 빈 테두리 상자가 보였어요",
-    "zh": "安装按钮周围出现空白边框"
-   },
-   "f": {
-    "pt": "Agora só o botão aparece",
-    "es": "Ahora solo se ve el botón",
-    "en": "Now only the button shows",
-    "ko": "이제 단추만 보여요",
-    "zh": "现在只显示按钮"
-   }
-  }
- ]
-},
-{
- "v": "1.0.6",
- "urgent": false,
- "items": [
-  {
-   "p": {
-    "pt": "As setas ‹ › cobriam textos e botões",
-    "es": "Las flechas ‹ › tapaban textos y botones",
-    "en": "The ‹ › arrows covered text and buttons",
-    "ko": "‹ › 화살표가 글과 단추를 가렸어요",
-    "zh": "‹ › 箭头挡住了文字和按钮"
-   },
-   "f": {
-    "pt": "Somem na primeira tela e saem da frente nas outras",
-    "es": "Desaparecen en la primera pantalla y no estorban en las demás",
-    "en": "Hidden on the first screen and out of the way elsewhere",
-    "ko": "첫 화면에서는 숨고, 다른 화면에서는 굴리기 전에 비켜요",
-    "zh": "首页不显示，其他页面不再遮挡"
-   }
-  },
-  {
-   "p": {
-    "pt": "Em telas estreitas, o aviso de instalar ficava alto",
-    "es": "En pantallas estrechas, el aviso de instalar era muy alto",
-    "en": "On narrow phones the install notice was too tall",
-    "ko": "좁은 폰에서 설치 띠가 두 줄로 커졌어요",
-    "zh": "窄屏手机上安装提示太高"
-   },
-   "f": {
-    "pt": "Agora cabe em uma linha",
-    "es": "Ahora cabe en una línea",
-    "en": "Now it fits in one row",
-    "ko": "이제 한 줄이에요",
-    "zh": "现在只占一行"
-   }
-  }
- ]
-},
+  ]
+ },
  {
   "v": "1.0.5",
   "urgent": false,

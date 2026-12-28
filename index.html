@@ -96,6 +96,7 @@
     <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>
     <svg class="i-pause" viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg>
   </button>
+  <button id="miniClose" class="mini-x" data-i18n-label="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div>
 
 <!-- 아래 탭 -->
@@ -141,6 +142,8 @@
       <span data-i18n="watchMv"></span>
     </a>
   </div>
+
+  <button id="bgOff" class="chip bg-off" hidden><span id="bgNames"></span><b data-i18n="bgOff"></b></button>
 
   <div class="controls">
     <button id="timerBtn" class="chip"><span data-i18n="timer"></span> <b id="timerVal"></b></button>
@@ -191,12 +194,14 @@
 </div>
 <div id="timerSheet" class="sheet" hidden>
   <div class="sheet-box">
+    <button class="sheet-x" data-i18n-label="close">✕</button>
     <p class="sheet-title" data-i18n="timer"></p>
     <div class="times" id="timerOpts"></div>
   </div>
 </div>
 <div id="alarmSoundSheet" class="sheet" hidden>
   <div class="sheet-box tall">
+    <button class="sheet-x" data-i18n-label="close">✕</button>
     <p class="sheet-title" data-i18n="alarmSound"></p>
     <div id="alarmSounds" class="track-list"></div>
   </div>
@@ -215,6 +220,7 @@
 <!-- 네 개 넘는 고르기 = 한 줄 고르는 칸 + 아래에서 올라오는 창 [KIL 1227] -->
 <div id="pickSheet" class="sheet" hidden>
   <div class="sheet-box tall">
+    <button class="sheet-x" data-i18n-label="close">✕</button>
     <p class="sheet-title" id="pickTitle"></p>
     <div id="pickList" class="pick-list"></div>
   </div>

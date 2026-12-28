@@ -168,7 +168,7 @@ function moveHead(name) {
 
 // ---------- 정보: 채널·사용법·문의 ----------
 const CONTACT = 'contato@duriup.com.br';
-const APP_VERSION = '1.0.11';   // sw.js 의 v · novidades.json 맨 앞 판과 같게
+const APP_VERSION = '1.0.12';   // sw.js 의 v · novidades.json 맨 앞 판과 같게
 const SHARE_URL = 'https://cine.duriup.com.br/';
 const SHARE_TEXT = {
   pt: 'Música de cinema para focar, relaxar e dormir — grátis, no navegador:',
@@ -488,6 +488,13 @@ function stopAll() {
   setPlayingUI();
 }
 const togglePlay = () => (isActive() ? stopAll() : start());
+// 아래 띠 ✕: 다 멈추고 배경 소리를 끈 뒤 띠를 치운다(다시 틀면 돌아온다). 저장한 믹스는 그대로 [KIL 1228]
+function closeMini() {
+  stopAll(); setTimer(0); store.set('miniOff', true);
+  if (anyLayer()) applyMix({});
+  if ('mediaSession' in navigator) { navigator.mediaSession.metadata = null; nowKey = ''; }
+  renderMini();
+}
 
 // 이전: 바로 전에 들은 곡(없으면 지금 곡을 처음부터)
 function prevTrack() {
@@ -612,17 +619,23 @@ if ('mediaSession' in navigator) {
   navigator.mediaSession.setActionHandler('previoustrack', () => prevTrack());
 }
 
-function renderPlayerLayers() { $('#layers').innerHTML = sliderRows(activeNames()); }
+function renderPlayerLayers() {
+  const names = activeNames();
+  $('#layers').innerHTML = sliderRows(names);
+  $('#bgOff').hidden = !names.length;
+  $('#bgNames').textContent = names.map((n) => t(n)).join(' · ');
+}
 
 // ---------- 작은 재생 막대 ----------
 function renderMini() {
-  const show = !!(S.mode || anyLayer()) && $('#player').hidden && $('#breath').hidden;
+  if (isActive() && store.get('miniOff', false)) store.set('miniOff', false);
+  const show = !store.get('miniOff', false) && !!(S.mode || anyLayer()) && $('#player').hidden && $('#breath').hidden;
   $('#mini').hidden = !show;
   document.body.classList.toggle('has-mini', show);
   if (!show) return;
   const music = S.cur && S.mode && !(S.ambOnly && !S.playing);   // 곡을 멈추고 소리만 켜면 멈춘 곡 이름을 남기지 않는다 [검증실 1224]
   $('#miniTitle').textContent = music ? S.cur.title : t('soundsOnly');
-  $('#miniSub').textContent = music ? (S.poolLabel || t(S.mode)) : activeNames().map((n) => t(n)).join(' · ');
+  $('#miniSub').textContent = [music ? (S.poolLabel || t(S.mode)) : '', activeNames().map((n) => t(n)).join(' · ')].filter(Boolean).join(' + ');
   $('#miniImg').style.backgroundImage = music && S.cur.img ? `url('${S.cur.img}')` : '';
 }
 
@@ -711,7 +724,6 @@ function checkWake() {
 
 // ---------- 잠잘 시간 알림 [KIL 1223] ----------
 // 안드로이드 앱: 정한 시각에 알림(BedReminder). 웹판: 웹은 정한 시각에 알릴 수 없어 폰 달력에 매일 일정으로 넣는다.
-const BED_TIMES = ['21:00', '21:30', '22:00', '22:30', '23:00', '23:30', '00:00', '00:30', '01:00'];   // cal/ 의 달력 파일과 같게(작업/make_cal.py)
 const bedTime = () => `${String(S.bed.h).padStart(2, '0')}:${String(S.bed.m).padStart(2, '0')}`;
 const ANDROID_WEB = !NATIVE && /Android/.test(navigator.userAgent);
 function bedMsgs() {
@@ -725,7 +737,18 @@ function bedMsgs() {
 }
 function saveBed() {
   store.set('bed', S.bed);
-  if (NATIVE && NATIVE.setBed) NATIVE.setBed(JSON.stringify({ on: S.bed.on, h: S.bed.h, m: S.bed.m, channel: t('bed'), msgs: bedMsgs() }));
+  if (NATIVE && NATIVE.setBed) NATIVE.setBed(JSON.stringify({ on: S.bed.on, h: S.bed.h, m: S.bed.m, skip: S.bed.skip || 0, channel: t('bed'), msgs: bedMsgs() }));
+}
+// 끌 시간을 고르거나 잠들기를 시작하면 알림 시각도 "지금 + 고른 시간"으로 따라간다 [KIL 1228]. 손으로 고친 값은 다음에 다시 고를 때까지 남는다.
+// 웹은 달력 파일이 5분 간격이라 5분 단위로 올린다. 이미 듣기 시작했으면 오늘은 건너뛰고 내일부터 알린다(잠든 뒤 알림 소리로 깨지 않게).
+const snap5 = (min) => (NATIVE ? min : Math.round(min / 5) * 5) % 1440;
+function setBedAt(min) { S.bed.h = Math.floor(min / 60); S.bed.m = min % 60; }
+function followBed() {
+  if (!S.sleepTimer) return;
+  const d = new Date(Date.now() + S.sleepTimer * 60000);
+  setBedAt(snap5(d.getHours() * 60 + d.getMinutes()));
+  if (sleepState() === 'sleeping') S.bed.skip = Date.now() + (S.sleepTimer + 60) * 60000; else delete S.bed.skip;
+  saveBed(); renderBed();
 }
 // 안드로이드 크롬은 달력 파일을 잘 못 열어 구글 캘린더 새 일정 화면으로, 나머지(아이폰·PC)는 달력 파일로
 function bedCalUrl() {
@@ -748,7 +771,7 @@ function renderBed() {
     ${blocked ? `<div class="warn"><span>${t('bedNeed')}</span><button class="chip on" id="bedAllowBtn">${t('allow')}</button></div>` : ''}`
     : `<p class="card-title">${t('bed')}</p>
     <p class="muted small">${t('bedSubWeb')}</p>
-    <div class="bed-row">${selRow('bed', clockMin(S.bed.h * 60 + S.bed.m))}<a class="out" id="bedCal" href="${esc(bedCalUrl())}" target="_blank" rel="noopener">${t('bedAdd')}</a></div>
+    <div class="bed-row"><input type="time" id="bedTime" class="time-in" step="300" aria-label="${t('bed')}" value="${bedTime()}"><a class="out" id="bedCal" href="${esc(bedCalUrl())}" target="_blank" rel="noopener">${t('bedAdd')}</a></div>
     ${ANDROID_WEB ? `<p class="muted small">${t('bedCheck')}</p>` : ''}`;
 }
 // 알림이나 달력 일정을 눌러 들어옴 → 수면 탭
@@ -783,7 +806,6 @@ function openPick(title, opts, done) {
 function openSel(key) {
   if (key === 'musicCat') return openPick(t('musicTitle'), ['all', 'liked', ...MODES].map((c) => ({ v: c, label: (c === 'liked' ? '♥ ' : '') + t(c), sub: t('tracks', { n: listFor(c).length }), on: c === S.musicCat })), (v) => { S.musicCat = v; renderMusic(); });
   if (key === 'soundCat') return openPick(t('soundsTitle'), ['all', 'mixes', ...Ambient.cats].map((c) => ({ v: c, label: t(c === 'noise' ? 'noiseCat' : c), on: c === S.soundCat })), (v) => { S.soundCat = v; renderSounds(); });
-  if (key === 'bed') return openPick(t('bed'), BED_TIMES.map((x) => { const [h, m] = x.split(':').map(Number); return { v: x, label: clockMin(h * 60 + m), on: x === bedTime() }; }), (v) => { [S.bed.h, S.bed.m] = v.split(':').map(Number); saveBed(); renderBed(); });
   if (key === 'snd') {
     const cur = sleepSnd(), list = [];
     if (anyLayer()) list.push({ name: t('nowOn'), layers: Object.fromEntries(activeNames().map((n) => [n, S.layers[n]])), now: true });
@@ -1042,10 +1064,19 @@ async function updateDlBtn() {
   const done = await modeCached(S.mode);
   $('#dlBtn').classList.toggle('done', done);
 }
+async function removeDownload() {
+  if (!confirm(t('dlRemove'))) return;
+  const c = await caches.open(AUDIO_CACHE);
+  for (const id of S.data.modes[S.mode].tracks) await c.delete(S.data.tracks[id].src);
+  await loadDL();
+  updateDlBtn();
+  toast(t('dlRemoved'));
+}
 async function download() {
   if (!('caches' in window)) return;
   const btn = $('#dlBtn');
   if (btn.classList.contains('busy')) return;
+  if (btn.classList.contains('done')) return removeDownload();
   btn.classList.add('busy');
   const c = await caches.open(AUDIO_CACHE);
   const ids = S.data.modes[S.mode].tracks;
@@ -1091,6 +1122,7 @@ function toast(msg, stay) {
 document.addEventListener('click', (e) => {
   const el = e.target;
   if (el.classList.contains('sheet')) { el.hidden = true; pv.pause(); return; }
+  if (el.closest('.sheet-x')) { el.closest('.sheet').hidden = true; pv.pause(); return; }
   let x;
   if ((x = el.closest('[data-fav]'))) return toggleFav(x.dataset.fav);
   if ((x = el.closest('[data-delmix]'))) { S.mixes.splice(+x.dataset.delmix, 1); store.set('mixes', S.mixes); renderHome(); return renderMixes(); }
@@ -1111,11 +1143,11 @@ document.addEventListener('click', (e) => {
   if (d.tab) return showTab(d.tab);
   if (d.min !== undefined) {
     setTimer(+d.min); $('#timerSheet').hidden = true;
-    if (S.tab === 'sleep') { S.sleepTimer = +d.min; store.set('sleepTimer', S.sleepTimer); if (S.bed.on) saveBed(); renderSleepNow(); }
+    if (S.tab === 'sleep') { S.sleepTimer = +d.min; store.set('sleepTimer', S.sleepTimer); if (S.bed.on) saveBed(); followBed(); renderSleepNow(); }
     return;
   }
   if (d.snd) return toggleSound(d.snd);
-  if (d.stimer !== undefined) { S.sleepTimer = +d.stimer; store.set('sleepTimer', S.sleepTimer); if (S.bed.on) saveBed(); return renderSleepNow(); }
+  if (d.stimer !== undefined) { S.sleepTimer = +d.stimer; store.set('sleepTimer', S.sleepTimer); if (S.bed.on) saveBed(); followBed(); return renderSleepNow(); }
   if (d.fade) { S.alarm.fade = +d.fade; return saveAlarm(); }
   if (d.bpat) { B.pat = d.bpat; store.set('breathPat', B.pat); return renderBreathSetup(); }
   if (d.bmin) { B.min = +d.bmin; store.set('breathMin', B.min); return renderBreathSetup(); }
@@ -1127,6 +1159,7 @@ document.addEventListener('click', (e) => {
   switch (b.id) {
     case 'backBtn': closePlayer(); break;
     case 'playBtn': case 'miniPlay': togglePlay(); break;
+    case 'miniClose': closeMini(); break;
     case 'miniOpen': if (S.mode && !(S.ambOnly && !S.playing)) openPlayer(); else showTab('sounds'); break;
     case 'prevBtn': prevTrack(); break;
     case 'nextBtn': if (S.playing) playTrack(nextTrack(), false); else { S.cur = null; start(); } break;
@@ -1134,7 +1167,7 @@ document.addEventListener('click', (e) => {
     case 'dlBtn': download(); break;
     case 'favBtn': if (S.cur) toggleFav(S.cur.id); break;
     case 'pickSounds': closePlayer(); S.soundCat = 'all'; showTab('sounds'); break;
-    case 'clearSounds': applyMix({}); break;
+    case 'clearSounds': case 'bgOff': applyMix({}); break;
     case 'saveMixBtn': $('#mixNameInput').value = `${t('myMix')} ${S.mixes.length + 1}`; $('#mixSheet').hidden = false; break;
     case 'mixCancel': $('#mixSheet').hidden = true; break;
     case 'mixSave': {
@@ -1145,7 +1178,7 @@ document.addEventListener('click', (e) => {
       $('#mixSheet').hidden = true; toast(t('mixSaved')); renderHome();
       break;
     }
-    case 'startSleepBtn': startSleep(); break;
+    case 'startSleepBtn': startSleep(); followBed(); break;
     case 'stopSleepBtn': stopSleep(); break;
     case 'againBtn': againSleep(); break;
     case 'plusBtn': if (S.timerEnd) { setTimer(Math.max(0, S.timerEnd - Date.now()) / 60000 + 15); tickSleep(); } break;
@@ -1184,7 +1217,12 @@ document.addEventListener('change', (e) => {
   const el = e.target;
   if (el.dataset.layer) { if (+el.value === 0) layersChanged(); }   // 0 으로 내리면 켜진 소리 목록에서 뺀다
   else if (el.id === 'bedOn') { S.bed.on = el.checked; store.set('bedAsked', true); saveBed(); if (S.bed.on && NATIVE.askNotifications) NATIVE.askNotifications(); renderBed(); }
+  else if (el.id === 'bedTime' && el.value && !NATIVE) {
+    // 웹: 아이폰 시간 바퀴는 돌릴 때마다 change 가 와서 칸을 다시 그리지 않고 달력 링크만 바꾼다
+    const [h, m] = el.value.split(':').map(Number); setBedAt(snap5(h * 60 + m)); delete S.bed.skip; saveBed(); $('#bedCal').href = bedCalUrl();
+  }
   else if (el.id === 'bedTime' && el.value) {
+    delete S.bed.skip;
     const was = S.bed.on; [S.bed.h, S.bed.m] = el.value.split(':').map(Number); S.bed.on = true; store.set('bedAsked', true); saveBed();
     if (!was && NATIVE.askNotifications) NATIVE.askNotifications(); renderBed();
   }
@@ -1195,6 +1233,7 @@ document.addEventListener('change', (e) => {
     S.alarm.h = h; S.alarm.m = m; S.alarm.on = true; saveAlarm();
   }
 });
+document.addEventListener('focusout', (e) => { if (e.target.id === 'bedTime' && !NATIVE) e.target.value = bedTime(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { CineApp.resume(); playVid(); } else $('#screenVid').pause(); });
 
 // ---------- 안드로이드 앱이 부르는 것(알림창 버튼·뒤로 가기·다시 열기) ----------
