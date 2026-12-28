@@ -1,4 +1,26 @@
 [
+{
+ "v": "1.0.15",
+ "urgent": false,
+ "items": [
+  {
+   "p": {
+    "pt": "A faixa de avisos mostrava o nosso próprio canal no YouTube",
+    "es": "La franja de avisos mostraba nuestro propio canal de YouTube",
+    "en": "The bottom banner showed our own YouTube channel",
+    "ko": "아래 알림 띠에 우리 채널이 다시 보였어요",
+    "zh": "底部提示条里出现了我们自己的 YouTube 频道"
+   },
+   "f": {
+    "pt": "Agora a faixa mostra só outros apps e canais",
+    "es": "Ahora la franja muestra solo otras apps y canales",
+    "en": "The banner now shows only other apps and channels",
+    "ko": "이제 띠에는 다른 앱과 다른 채널만 보여요",
+    "zh": "现在提示条只显示其他应用和频道"
+   }
+  }
+ ]
+},
  {
   "v": "1.0.14",
   "urgent": false,

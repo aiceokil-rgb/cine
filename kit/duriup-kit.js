@@ -1,4 +1,4 @@
-/* Duriup 웹앱 공용 부품 v1.5.7 [SorteMax 1127·1128, 기획부 1127 웹배포 공동지시, 1207 설치 부품·더 보기 줄 목록]
+/* Duriup 웹앱 공용 부품 v1.5.8 [SorteMax 1127·1128, 기획부 1127 웹배포 공동지시, 1207 설치 부품·더 보기 줄 목록]
  * 한 파일로 여섯 가지를 붙인다 (5개 언어 pt·es·en·ko·zh, 바깥 라이브러리 없음):
  *  1) 서로 광고 띠  — 공용 자체광고.json 목록에서 자기 앱을 뺀 live 항목을 한 줄 띠로 돌려 보임 + "우리 앱 더 보기" 화면
  *  2) 의견 보내기    — 짧은 폼(Formspree 같은 JSON POST 주소) / WhatsApp 링크 / 이메일 중 있는 것만
@@ -118,7 +118,7 @@ function iosPaint(){if(iosPaint.on||!isIOS()||!standalone())return;iosPaint.on=t
 
 /* ── 1) 서로 광고 띠 + 우리 앱 더 보기 ── */
 function pick(list){
- return (list||[]).filter(function(a){return a&&a.live&&a.id!==C.app&&okUrl(a.url)&&a.name;});
+ return (list||[]).filter(function(a){return a&&a.live&&a.id!==C.app&&a.id!=='yt-'+C.app/* 1.5.8 자기 유튜브 채널도 뺌 [Cine 1227] */&&okUrl(a.url)&&a.name;});
 }
 function adHref(a){var u=a.url;try{var x=new URL(u);if(C.app&&!x.searchParams.get('utm_medium'))x.searchParams.set('utm_medium',C.app);u=x.toString();}catch(e){}return u;}
 function renderStrip(){
@@ -1239,7 +1239,7 @@ function upInit(){if(!('serviceWorker' in navigator))return;if(navigator.service
 
 /* ── 밖에서 부르는 것 ── */
 window.DuriupKit={
- version:'1.5.7',
+ version:'1.5.8',
  update:upOpen,busy:upBusy,
  init:function(opt){
   for(var k in opt)if(Object.prototype.hasOwnProperty.call(opt,k))C[k]=opt[k];
