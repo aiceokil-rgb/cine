@@ -1,5 +1,43 @@
 [
 {
+ "v": "1.0.11",
+ "urgent": false,
+ "items": [
+  {
+   "p": {
+    "pt": "Na aba Sono, a música começava antes de você escolher",
+    "es": "En Sueño, la música empezaba antes de elegir",
+    "en": "On the Sleep tab, music started before you could choose",
+    "ko": "수면 탭에서 고르기도 전에 음악이 시작됐어요",
+    "zh": "“睡眠”页还没选好就开始播放了"
+   },
+   "f": {
+    "pt": "Agora escolha o que ouvir e quando desligar, depois toque em Começar a dormir",
+    "es": "Ahora elige qué oír y cuándo apagar, y toca Empezar a dormir",
+    "en": "Now pick what to hear and when to stop, then tap Start sleeping",
+    "ko": "이제 들을 것과 끌 때를 고른 뒤 [잠들기 시작]을 눌러요",
+    "zh": "现在先选听什么、何时关闭,再点“开始入睡”"
+   }
+  },
+  {
+   "p": {
+    "pt": "Havia muitos botões em fila, alguns cortados",
+    "es": "Había muchos botones en fila, algunos cortados",
+    "en": "Long rows of buttons were cut off",
+    "ko": "단추가 줄줄이 늘어서 잘려 보였어요",
+    "zh": "一排按钮太多,有的被截断"
+   },
+   "f": {
+    "pt": "Início e listas com novo visual, mais limpos",
+    "es": "Inicio y listas con un diseño más limpio",
+    "en": "Cleaner home screen and lists",
+    "ko": "첫 화면과 목록을 깔끔하게 새로 꾸몄어요",
+    "zh": "首页和列表改得更清爽"
+   }
+  }
+ ]
+},
+{
  "v": "1.0.10",
  "urgent": false,
  "items": [

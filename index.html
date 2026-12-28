@@ -42,28 +42,20 @@
   <h3 class="sec-title" data-i18n="todayPicks"></h3>
   <div id="picks" class="carousel"></div>
 
-  <footer class="foot">
-    <a id="ytLink" target="_blank" rel="noopener" data-i18n="channel" hidden></a>
-    <span id="ytSep" hidden>·</span>
-    <a href="privacidade/" data-i18n="privacy"></a>
-    <span>·</span>
-    <a href="#" data-dk-feedback data-i18n="feedback"></a>
-    <p class="by">Duriup</p>
-  </footer>
 </main>
 
 <!-- 음악 -->
 <main id="tab-music" class="screen tab" hidden>
   <header class="top"><div class="pg-head"><img class="brand-logo" src="img/channel-logo.webp" alt="Cinema Ballad"><h2 class="page-title" data-i18n="musicTitle"></h2></div></header>
   <p id="musicCount" class="hint"></p><!-- 곡 수는 머리줄 아래로 — 오른쪽은 (?)·나가기 자리 [1225] -->
-  <div id="musicCats" class="cats"></div>
+  <div id="musicCats"></div>
   <div id="trackList" class="track-list"></div></main>
 
 <!-- 소리 -->
 <main id="tab-sounds" class="screen tab" hidden>
   <header class="top"><div class="pg-head"><img class="brand-logo" src="img/channel-logo.webp" alt="Cinema Ballad"><h2 class="page-title" data-i18n="soundsTitle"></h2></div></header>
   <p class="hint" data-i18n="soundsHint"></p>
-  <div id="soundCats" class="cats"></div>
+  <div id="soundCats"></div>
   <p id="brainHint" class="hint gold" data-i18n="brainHint" hidden></p>
   <div id="activePanel" class="active-panel" hidden></div>
   <div id="soundGrid" class="plaques"></div>
@@ -72,7 +64,8 @@
 <!-- 수면 -->
 <main id="tab-sleep" class="screen tab" hidden>
   <header class="top"><div class="pg-head"><img class="brand-logo" src="img/channel-logo.webp" alt="Cinema Ballad"><h2 class="page-title" data-i18n="sleepTitle"></h2></div></header>
-  <section id="sleepNow" class="card sleep-now"></section>
+  <div id="sleepScene" class="night-scene" aria-hidden="true"></div>
+  <section id="sleepNow" class="night"></section>
   <section id="bedCard" class="card"></section>
   <section id="alarmCard" class="card"></section>
   <section id="sleepStats" class="card"></section></main>
@@ -199,7 +192,7 @@
 <div id="timerSheet" class="sheet" hidden>
   <div class="sheet-box">
     <p class="sheet-title" data-i18n="timer"></p>
-    <div class="sheet-row" id="timerOpts"></div>
+    <div class="times" id="timerOpts"></div>
   </div>
 </div>
 <div id="alarmSoundSheet" class="sheet" hidden>
@@ -216,6 +209,14 @@
       <button id="mixCancel" class="chip" data-i18n="cancel"></button>
       <button id="mixSave" class="chip on" data-i18n="save"></button>
     </div>
+  </div>
+</div>
+
+<!-- 네 개 넘는 고르기 = 한 줄 고르는 칸 + 아래에서 올라오는 창 [KIL 1227] -->
+<div id="pickSheet" class="sheet" hidden>
+  <div class="sheet-box tall">
+    <p class="sheet-title" id="pickTitle"></p>
+    <div id="pickList" class="pick-list"></div>
   </div>
 </div>
 

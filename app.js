@@ -3,7 +3,6 @@
 const MODES = ['focus', 'relax', 'sleep', 'memory'];
 const XFADE = 8;                       // 곡 사이 겹침(초)
 const MODE_VOL = { focus: 0.85, relax: 0.8, sleep: 0.6, memory: 0.85 };
-const TIMER_OPTS = [0, 15, 30, 45, 60, 90];
 const SLEEP_TIMER_OPTS = [15, 30, 45, 60, 90, 0];
 const FADE_OPTS = [30, 60, 180, 300];
 const AUDIO_CACHE = 'cine-audio-v1';
@@ -95,6 +94,9 @@ const S = {
   tab: 'home', musicCat: 'all', soundCat: 'all',
   sleep: store.get('sleep', { log: [], open: null }),
   sleepTimer: store.get('sleepTimer', 30),
+  sleepWhat: store.get('sleepWhat', 'music'),   // 'music' | 'sound' | 'both'
+  sleepSnd: store.get('sleepSnd', null),       // 고른 잠 소리 { name, layers } (없으면 지금 켜 둔 소리)
+  sleepTouched: false,                         // 이번에 직접 골랐는지(듣던 것이 있으면 그것이 기본)
   bed: store.get('bed', { on: false, h: 22, m: 30 }),
   alarm: store.get('alarm', { on: false, h: 7, m: 0, src: null, fade: 60, snooze: true })
 };
@@ -147,7 +149,9 @@ function recommendedMode() {
 
 // ---------- 탭 ----------
 function showTab(name) {
+  if (name === 'sleep' && S.tab !== 'sleep') S.sleepTouched = false;
   S.tab = name;
+  syncDim();
   $$('.tab').forEach((el) => (el.hidden = el.id !== 'tab-' + name));
   $$('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
   window.scrollTo(0, 0);
@@ -164,7 +168,7 @@ function moveHead(name) {
 
 // ---------- 정보: 채널·사용법·문의 ----------
 const CONTACT = 'contato@duriup.com.br';
-const APP_VERSION = '1.0.10';   // sw.js 의 v · novidades.json 맨 앞 판과 같게
+const APP_VERSION = '1.0.11';   // sw.js 의 v · novidades.json 맨 앞 판과 같게
 const SHARE_URL = 'https://cine.duriup.com.br/';
 const SHARE_TEXT = {
   pt: 'Música de cinema para focar, relaxar e dormir — grátis, no navegador:',
@@ -214,7 +218,7 @@ function renderHome() {
   const a = S.alarm;
   $('#quick').innerHTML = `
     <button class="tile" data-go="breath">${svg('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/>')}<b>${t('breath')}</b><small>${t('breathSub')}</small></button>
-    ${!NATIVE ? '' : `<button class="tile" data-go="alarm">${svg('<circle cx="12" cy="13" r="7"/><path d="M12 9v4l2.5 2M5 4L3 6M19 4l2 2"/>')}<b>${t('alarm')}</b><small>${a.on ? clockMin(a.h * 60 + a.m) : t('alarmOff')}</small></button>`}
+    ${!NATIVE ? '' : `<button class="tile" data-go="alarm">${svg('<circle cx="12" cy="13" r="7"/><path d="M12 9v4l2.5 2M5 4L3 6M19 4l2 2"/>')}<b>${t('alarm')}</b>${a.on ? `<small>${clockMin(a.h * 60 + a.m)}</small>` : ''}</button>`}
     <button class="tile" data-go="mixes">${svg(ICONS.rain)}<b>${t('mixes')}</b><small>${PRESETS.length + S.mixes.length}</small></button>`;
 
   $('#picks').innerHTML = todayPicks().map((id) => {
@@ -250,8 +254,7 @@ function listLabel(key) { return key === 'all' ? t('musicTitle') : key === 'pick
 function renderMusic() {
   if (!S.data) return;
   const cats = ['all', 'liked', ...MODES];
-  $('#musicCats').innerHTML = cats.map((c) =>
-    `<button class="chip ${c === S.musicCat ? 'on' : ''}" data-mcat="${c}">${c === 'liked' ? '♥ ' : ''}${t(c)}</button>`).join('');
+  $('#musicCats').innerHTML = selRow('musicCat', (S.musicCat === 'liked' ? '♥ ' : '') + t(S.musicCat));
   const ids = listFor(S.musicCat);
   $('#musicCount').textContent = t('tracks', { n: ids.length });
   $('#trackList').innerHTML = ids.length ? ids.map((id) => trackRow(id, S.musicCat)).join('')
@@ -278,8 +281,7 @@ const activeNames = () => Ambient.names.filter((n) => (S.layers[n] || 0) > 0);
 
 function renderSounds() {
   const cats = ['all', 'mixes', ...Ambient.cats];
-  $('#soundCats').innerHTML = cats.map((c) =>
-    `<button class="chip ${c === S.soundCat ? 'on' : ''}" data-scat="${c}">${t(c === 'noise' ? 'noiseCat' : c)}</button>`).join('');
+  $('#soundCats').innerHTML = selRow('soundCat', t(S.soundCat === 'noise' ? 'noiseCat' : S.soundCat));
   const mixes = S.soundCat === 'mixes';
   $('#soundGrid').hidden = mixes;
   $('#mixList').hidden = !mixes;
@@ -329,6 +331,7 @@ function applyMix(layers) {
 // 소리를 켜고 끌 때: 음악이 멈춰 있으면 소리만 튼다
 function layersChanged() {
   store.set('layers', S.layers);
+  if (S.sleepSnd && anyLayer()) setSleepSnd(null);
   if (S.bed.on) saveBed();   // 알림 글에 어젯밤 소리 이름이 들어간다
   if (anyLayer()) {
     if (!S.playing) S.ambOnly = true;
@@ -435,7 +438,7 @@ function onTick() {
     else updateTimerLabel();
   }
 }
-function timerDone() { stopAll(); toast(t('timerEnd')); S.timerMin = 0; S.timerEnd = 0; updateTimerLabel(); renderTimerOpts(); }
+function timerDone() { S.timerMin = 0; S.timerEnd = 0; stopAll(); toast(t('timerEnd')); updateTimerLabel(); renderTimerOpts(); }
 setInterval(onTick, 500);
 decks.forEach((a) => a.addEventListener('ended', () => {
   if (a !== decks[active] || !S.playing || S.fading) return;
@@ -501,15 +504,14 @@ function prevTrack() {
 }
 
 // ---------- 재생 화면 ----------
-function openMode(m, keepTimer) {
+function openMode(m, quiet) {
   const switching = S.mode !== m || S.pool;
   S.mode = m; S.pool = null; S.poolLabel = null;
   store.set('lastMode', m);
   $('#modeName').textContent = t(m);
-  if (m === 'sleep' && !S.timerMin && !keepTimer) setTimer(30);
   if (switching) { S.queue = []; S.hist = []; S.cur = null; decks.forEach((a) => a.pause()); }
   if (switching || !S.playing) start();
-  openPlayer();
+  if (quiet) { renderPlayerLayers(); renderMini(); } else openPlayer();
 }
 function playFrom(id, listKey) {
   const tr = S.data.tracks[id], list = listFor(listKey);
@@ -596,6 +598,7 @@ $('#screenVid').addEventListener('playing', (e) => e.target.classList.add('on'))
 
 function setPlayingUI() {
   document.body.classList.toggle('playing', isActive());
+  if (S.tab === 'sleep') renderSleepNow();
   sendNow();
   if (NATIVE) NATIVE.state(isActive());
   if ('mediaSession' in navigator) navigator.mediaSession.playbackState = isActive() ? 'playing' : 'paused';
@@ -625,8 +628,8 @@ function renderMini() {
 
 // ---------- 타이머 ----------
 function renderTimerOpts() {
-  $('#timerOpts').innerHTML = TIMER_OPTS.map((m) =>
-    `<button class="chip ${m === S.timerMin ? 'on' : ''}" data-min="${m}">${m ? m + ' ' + t('min') : t('off')}</button>`).join('');
+  $('#timerOpts').innerHTML = SLEEP_TIMER_OPTS.map((m) =>
+    `<button class="${m === S.timerMin ? 'on' : ''}" data-min="${m}">${timerName(m)}</button>`).join('');
 }
 function setTimer(m) {
   S.timerMin = m;
@@ -637,6 +640,7 @@ function setTimer(m) {
   renderTimerOpts();
 }
 function updateTimerLabel() {
+  tickSleep();
   if (!S.timerEnd) { $('#timerVal').textContent = ''; return; }
   const left = Math.max(0, Math.ceil((S.timerEnd - Date.now()) / 60000));
   $('#timerVal').textContent = left + ' ' + t('min');
@@ -651,12 +655,39 @@ function sleepState() {
   if (age > 16 * 3600e3) { S.sleep.open = null; saveSleep(); return null; }   // 너무 오래된 기록은 버린다
   return age > 3 * 3600e3 && !isActive() ? 'ask' : 'sleeping';
 }
+// [잠들기 시작]을 눌러야만 시작한다. 듣던 것이 있고 다시 고르지 않았으면 끊지 않고 시간만 건다 [KIL 1227]
 function startSleep() {
+  const live = liveWhat(), keep = live && !S.sleepTouched, what = sleepSel(), snd = sleepSnd();
   S.sleep.open = Date.now(); saveSleep();
   setTimer(S.sleepTimer);
-  openMode('sleep', true);
+  if (!keep) {
+    S.sleepWhat = what; store.set('sleepWhat', what);
+    const layers = what === 'music' ? {} : snd.layers;
+    if (what !== 'music') setSleepSnd(snd);
+    else if (anyLayer()) setSleepSnd(snd);      // 음악만 골라 소리를 꺼도 다음에 고른 소리는 남긴다
+    Ambient.names.forEach((n) => (S.layers[n] = layers[n] || 0));
+    store.set('layers', S.layers);
+    if (what === 'sound') {
+      S.playing = false; S.ambOnly = true; S.timerFading = false;
+      if (IOS) decks[active].pause(); else decks.forEach((a) => fade(a, 0, 1, () => a.pause()));
+      Ambient.resume(); Ambient.fadeTo(1, 1); applyLayers();
+    } else {
+      S.ambOnly = false;
+      Ambient.resume(); Ambient.fadeTo(1, 1); applyLayers();
+      if (!S.playing) { S.timerFading = false; openMode('sleep', true); }
+    }
+    renderPlayerLayers(); renderSounds();
+  } else if (S.timerFading) { Ambient.fadeTo(1, 1); }
+  S.sleepTouched = false;
+  renderSleep(); setPlayingUI(); window.scrollTo(0, 0);
   toast(t('sleepWell'));
 }
+function stopSleep() {
+  stopAll(); setTimer(0);
+  if (S.sleep.open && Date.now() - S.sleep.open < 20 * 60000) { S.sleep.open = null; saveSleep(); }   // 바로 멈춘 것은 잠이 아니다
+  renderSleep();
+}
+function againSleep() { S.sleep.open = null; saveSleep(); setTimer(0); renderSleep(); }
 function closeSleep(end) {
   const s = S.sleep.open;
   S.sleep.open = null;
@@ -717,8 +748,7 @@ function renderBed() {
     ${blocked ? `<div class="warn"><span>${t('bedNeed')}</span><button class="chip on" id="bedAllowBtn">${t('allow')}</button></div>` : ''}`
     : `<p class="card-title">${t('bed')}</p>
     <p class="muted small">${t('bedSubWeb')}</p>
-    <div class="cats bed-times">${BED_TIMES.map((x) => `<button class="chip ${x === bedTime() ? 'on' : ''}" data-bed="${x}">${x}</button>`).join('')}</div>
-    <a class="btn-gold" id="bedCal" href="${esc(bedCalUrl())}" target="_blank" rel="noopener">${t('bedAdd')}</a>
+    <div class="bed-row">${selRow('bed', clockMin(S.bed.h * 60 + S.bed.m))}<a class="out" id="bedCal" href="${esc(bedCalUrl())}" target="_blank" rel="noopener">${t('bedAdd')}</a></div>
     ${ANDROID_WEB ? `<p class="muted small">${t('bedCheck')}</p>` : ''}`;
 }
 // 알림이나 달력 일정을 눌러 들어옴 → 수면 탭
@@ -740,21 +770,123 @@ function renderMorning() {
       <div class="sheet-row end"><button class="chip" id="askNo">${t('no')}</button><button class="chip on" id="askYes">${t('yes')}</button></div></div>` : '';
 }
 
+// ---------- 한 줄 고르는 칸 + 아래에서 올라오는 창 ----------
+const selRow = (key, label) => `<button class="sel" data-sel="${key}"><b>${esc(label)}</b><i>▾</i></button>`;
+let pickDone = null;
+function openPick(title, opts, done) {
+  pickDone = done;
+  $('#pickTitle').textContent = title;
+  $('#pickList').innerHTML = opts.map((o) => `<button class="opt ${o.on ? 'on' : ''}" data-opt="${o.v}"><b>${esc(o.label)}</b>${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</button>`).join('');
+  $('#pickSheet').hidden = false;
+  $('#pickSheet .sheet-box').scrollTop = 0;
+}
+function openSel(key) {
+  if (key === 'musicCat') return openPick(t('musicTitle'), ['all', 'liked', ...MODES].map((c) => ({ v: c, label: (c === 'liked' ? '♥ ' : '') + t(c), sub: t('tracks', { n: listFor(c).length }), on: c === S.musicCat })), (v) => { S.musicCat = v; renderMusic(); });
+  if (key === 'soundCat') return openPick(t('soundsTitle'), ['all', 'mixes', ...Ambient.cats].map((c) => ({ v: c, label: t(c === 'noise' ? 'noiseCat' : c), on: c === S.soundCat })), (v) => { S.soundCat = v; renderSounds(); });
+  if (key === 'bed') return openPick(t('bed'), BED_TIMES.map((x) => { const [h, m] = x.split(':').map(Number); return { v: x, label: clockMin(h * 60 + m), on: x === bedTime() }; }), (v) => { [S.bed.h, S.bed.m] = v.split(':').map(Number); saveBed(); renderBed(); });
+  if (key === 'snd') {
+    const cur = sleepSnd(), list = [];
+    if (anyLayer()) list.push({ name: t('nowOn'), layers: Object.fromEntries(activeNames().map((n) => [n, S.layers[n]])), now: true });
+    S.mixes.forEach((m) => list.push({ name: m.name, layers: m.layers }));
+    PRESETS.forEach((p) => list.push({ name: t(p.key), layers: p.layers }));
+    const same = (a, b) => JSON.stringify(Object.keys(a).sort()) === JSON.stringify(Object.keys(b).sort());
+    const onIdx = list.findIndex((x) => same(x.layers, cur.layers));
+    const opts = list.map((x, i) => ({ v: String(i), label: x.name, sub: sndNames(x.layers, 3), on: i === onIdx }));
+    opts.push({ v: 'go', label: t('pickInSounds') });
+    return openPick(t('pickSleepSound'), opts, (v) => {
+      if (v === 'go') { S.soundCat = 'all'; return showTab('sounds'); }
+      const x = list[+v];
+      setSleepSnd(x.now ? null : { name: x.name, layers: x.layers });
+      if (S.sleepTouched !== true && liveWhat()) S.sleepWhat = liveWhat();
+      if (sleepSel() === 'music') S.sleepWhat = 'sound';
+      S.sleepTouched = true; renderSleepNow();
+    });
+  }
+}
+
+// ---------- 수면 탭: 무엇을 · 언제까지 ----------
+function setSleepSnd(v) { S.sleepSnd = v; store.set('sleepSnd', v); }
+const sndNames = (layers, max) => { const k = Object.keys(layers).filter((n) => layers[n] > 0); return k.slice(0, max).map((n) => t(n)).join(' · ') + (k.length > max ? ' +' + (k.length - max) : ''); };
+function sleepSnd() {
+  if (S.sleepSnd && sndNames(S.sleepSnd.layers, 1)) return S.sleepSnd;
+  if (anyLayer()) return { layers: Object.fromEntries(activeNames().map((n) => [n, S.layers[n]])) };
+  return { layers: PRESETS[0].layers };
+}
+const liveWhat = () => (!isActive() ? null : S.playing ? (anyLayer() ? 'both' : 'music') : 'sound');
+const sleepSel = () => (S.sleepTouched ? S.sleepWhat : liveWhat() || S.sleepWhat);
+const timerName = (m) => (m ? m + (S.lang === 'ko' || S.lang === 'zh' ? '' : ' ') + t('min') : t('neverOff'));
+// "음악 + 빗소리" 처럼 짧게. live = 지금 나오는 것 그대로
+function whatName(what, live) {
+  const snd = live ? sndNames(S.layers, 2) : sndNames(sleepSnd().layers, 2);
+  const music = live && S.cur && S.mode !== 'sleep' ? S.cur.title : t('sleepMusic');
+  return what === 'music' ? music : what === 'sound' ? snd : t('musicPlus', { s: snd });
+}
+function sumLine() {
+  const w = whatName(sleepSel(), !S.sleepTouched && !!liveWhat()), m = S.sleepTimer;
+  if (!m) return t('sumNever', { w });
+  return t(IOS && sleepSel() !== 'sound' ? 'sumIos' : 'sumAt', { w, t: clock(Date.now() + m * 60000) });
+}
+function untilLine() {
+  if (!S.timerEnd) return t('offNever');
+  if (IOS && S.playing) return S.timerEnd <= Date.now() ? t('ending') : t('offIos', { t: clock(S.timerEnd) });
+  return t('offAt', { t: clock(S.timerEnd) });
+}
+function leftLine() {
+  if (!S.timerEnd) return '∞';
+  const s = Math.max(0, Math.round((S.timerEnd - Date.now()) / 1000)), h = Math.floor(s / 3600);
+  const mm = String(Math.floor(s / 60) % 60), ss = String(s % 60).padStart(2, '0');
+  return h ? `${h}:${mm.padStart(2, '0')}:${ss}` : `${mm}:${ss}`;
+}
+function tickSleep() {
+  if (S.tab !== 'sleep') return;
+  const c = $('#sleepCnt'); if (c) { c.textContent = leftLine(); $('#sleepUntil').textContent = untilLine(); }
+}
+setInterval(() => { const el = $('#sleepSum'); if (el && S.tab === 'sleep') el.textContent = sumLine(); }, 15000);
+const nightDim = () => sleepState() === 'sleeping';
+function syncDim() { document.body.classList.toggle('sleep-dim', S.tab === 'sleep' && nightDim()); }
+
 function renderSleep() {
-  const st = sleepState(), a = S.alarm;
-  const alarmLine = !NATIVE ? '' : a.on ? t('alarmAt', { t: clockMin(a.h * 60 + a.m) }) : t('alarmOff');
-  $('#sleepNow').innerHTML = st ? `
-      <p class="big-moon">${svg(MOON)}</p>
-      <p class="sleep-since">${t('sleepingSince', { t: clock(S.sleep.open) })}</p>
-      ${alarmLine && `<p class="muted">${alarmLine}</p>`}
-      <button class="btn-gold" id="wokeBtn">${t('wokeUp')}</button>`
-    : `<button class="btn-gold" id="startSleepBtn">${svg(MOON)} ${t('startSleep')}</button>
-      <p class="label">${t('sleepTimer')}</p>
-      <div class="sheet-row">${SLEEP_TIMER_OPTS.map((m) => `<button class="chip ${m === S.sleepTimer ? 'on' : ''}" data-stimer="${m}">${m ? m + ' ' + t('min') : t('off')}</button>`).join('')}</div>
-      <p class="muted small">${[alarmLine].concat(activeNames().map((n) => t(n))).filter(Boolean).join(' · ')}</p>`;
+  renderSleepNow();
   renderBed();
   renderAlarm();
   renderStats();
+}
+function renderSleepNow() {
+  const st = sleepState(), a = S.alarm, on = isActive();
+  const img = S.data && S.data.tracks['m4-what-the-fog-hides'];
+  if (img && img.img) $('#sleepScene').style.backgroundImage = `url('${img.img}')`;
+  const alarmRow = !NATIVE ? '' : `<div class="nl"><span>${a.on ? t('alarmAt', { t: clockMin(a.h * 60 + a.m) }) : t('alarmOff')}</span>
+    <button class="out" data-go="alarm">${t('setAlarm')}</button>
+    <span class="switch"><input type="checkbox" id="alarmOnTop" ${a.on ? 'checked' : ''} aria-label="${t('alarm')}"><span></span></span></div>`;
+  syncDim();
+  if (st === 'sleeping') {
+    const what = on ? whatName(liveWhat(), true) : '';
+    $('#sleepNow').innerHTML = `<div class="run">
+      ${on ? `<p class="count" id="sleepCnt">${leftLine()}</p><p class="muted" id="sleepUntil">${untilLine()}</p>
+      <button class="run-what" data-go="${S.playing ? 'player' : 'sounds'}">${esc(what)}</button>`
+    : `<p class="stopped">${t('stopped')}</p>`}
+      <div class="run-btns">${on ? `${S.timerEnd ? `<button id="plusBtn">${t('plus15')}</button>` : ''}<button id="timerBtn2">${t('chgTime')}</button><button id="stopSleepBtn">${t('stop')}</button>`
+    : `<button id="againBtn">${t('again')}</button>`}</div>
+      ${alarmRow}
+      <p class="muted small">${t('sleepingSince', { t: clock(S.sleep.open) })}</p>
+      <button class="out big" id="wokeBtn">${t('wokeUp')}</button></div>`;
+    return;
+  }
+  const sel = sleepSel(), live = !S.sleepTouched && !!liveWhat();
+  const picked = sel === 'music' ? (live && S.cur ? S.cur.title : t('sleepMusicN', { n: listFor('sleep').length }))
+    : (live ? sndNames(S.layers, 3) : sleepSnd().name || sndNames(sleepSnd().layers, 3));
+  const cards = [['music', 'wMusic', '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'],
+    ['sound', 'wSound', ICONS.rain], ['both', 'wBoth', '<path d="M12 5v14M5 12h14"/>']];
+  $('#sleepNow').innerHTML = `
+    <div class="ask"><h1>${t('sleepAsk')}</h1><p>${t('sleepAsk2')}</p></div>
+    <div class="what">${cards.map(([v, k, ic]) => `<button class="${v === sel ? 'on' : ''}" data-what="${v}">${svg(ic)}<span>${t(k)}</span></button>`).join('')}</div>
+    <div class="picked"><b>${live ? `<em>${t('playingNow')}</em> ` : ''}${esc(picked)}</b>${sel === 'music' ? '' : `<button class="out" data-sel="snd">${t('change')}</button>`}</div>
+    <p class="lab">${t('whenOff')}</p>
+    <div class="times">${SLEEP_TIMER_OPTS.map((m) => `<button class="${m === S.sleepTimer ? 'on' : ''}" data-stimer="${m}">${timerName(m)}</button>`).join('')}</div>
+    ${alarmRow}
+    ${st === 'ask' ? `<div class="nl"><span>${t('sleepingSince', { t: clock(S.sleep.open) })}</span><button class="out" id="wokeBtn">${t('wokeUp')}</button></div>` : ''}
+    <div class="dock"><p class="sum" id="sleepSum">${esc(sumLine())}</p>
+      <button class="btn-gold" id="startSleepBtn">${svg(MOON)} ${t('startSleep')}</button></div>`;
 }
 
 function renderAlarm() {
@@ -816,7 +948,7 @@ function renderStats() {
       <div class="arc-mid"><b>${dur(m)}</b></div>
       <span class="arc-l">${svg(MOON)}${clock(last.s)}</span>
       <span class="arc-r">${svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>')}${clock(last.e)}</span></div>`;
-  } else html += `<p class="hint">${t(NATIVE ? 'noRecord' : 'noRecordWeb')}</p>`;
+  } else { $('#sleepStats').innerHTML = html + `<p class="muted small">${t('noRecordShort')}</p>`; return; }
 
   // 지난 7일(일어난 날 기준)
   const days = [], now = new Date();
@@ -972,18 +1104,24 @@ document.addEventListener('click', (e) => {
   const b = el.closest('button');
   if (!b) return;
   const d = b.dataset;
-  if (d.mode) return openMode(d.mode);
+  if (d.mode) return d.mode === 'sleep' ? showTab('sleep') : openMode(d.mode);   // 수면은 고른 뒤 단추로만 [KIL 1227]
+  if (d.sel) return openSel(d.sel);
+  if (d.opt !== undefined) { $('#pickSheet').hidden = true; return pickDone && pickDone(d.opt); }
+  if (d.what) { S.sleepWhat = d.what; S.sleepTouched = true; return renderSleepNow(); }
   if (d.tab) return showTab(d.tab);
-  if (d.min !== undefined) { setTimer(+d.min); $('#timerSheet').hidden = true; return; }
-  if (d.mcat) { S.musicCat = d.mcat; return renderMusic(); }
-  if (d.scat) { S.soundCat = d.scat; return renderSounds(); }
+  if (d.min !== undefined) {
+    setTimer(+d.min); $('#timerSheet').hidden = true;
+    if (S.tab === 'sleep') { S.sleepTimer = +d.min; store.set('sleepTimer', S.sleepTimer); if (S.bed.on) saveBed(); renderSleepNow(); }
+    return;
+  }
   if (d.snd) return toggleSound(d.snd);
-  if (d.stimer !== undefined) { S.sleepTimer = +d.stimer; store.set('sleepTimer', S.sleepTimer); if (S.bed.on) saveBed(); return renderSleep(); }
+  if (d.stimer !== undefined) { S.sleepTimer = +d.stimer; store.set('sleepTimer', S.sleepTimer); if (S.bed.on) saveBed(); return renderSleepNow(); }
   if (d.fade) { S.alarm.fade = +d.fade; return saveAlarm(); }
-  if (d.bed) { [S.bed.h, S.bed.m] = d.bed.split(':').map(Number); saveBed(); return renderBed(); }
   if (d.bpat) { B.pat = d.bpat; store.set('breathPat', B.pat); return renderBreathSetup(); }
   if (d.bmin) { B.min = +d.bmin; store.set('breathMin', B.min); return renderBreathSetup(); }
   if (d.go === 'breath') return openBreath();
+  if (d.go === 'player') return openPlayer();
+  if (d.go === 'sounds') return showTab('sounds');
   if (d.go === 'alarm') { showTab('sleep'); return $('#alarmCard').scrollIntoView({ behavior: 'smooth' }); }
   if (d.go === 'mixes') { S.soundCat = 'mixes'; return showTab('sounds'); }
   switch (b.id) {
@@ -1008,6 +1146,10 @@ document.addEventListener('click', (e) => {
       break;
     }
     case 'startSleepBtn': startSleep(); break;
+    case 'stopSleepBtn': stopSleep(); break;
+    case 'againBtn': againSleep(); break;
+    case 'plusBtn': if (S.timerEnd) { setTimer(Math.max(0, S.timerEnd - Date.now()) / 60000 + 15); tickSleep(); } break;
+    case 'timerBtn2': S.timerMin = S.sleepTimer; renderTimerOpts(); $('#timerSheet').hidden = false; break;
     case 'bedAllowBtn': NATIVE.openNotifSettings(); break;
     case 'bedNo': store.set('bedAsked', true); renderMorning(); break;
     case 'bedYes':
@@ -1046,7 +1188,7 @@ document.addEventListener('change', (e) => {
     const was = S.bed.on; [S.bed.h, S.bed.m] = el.value.split(':').map(Number); S.bed.on = true; store.set('bedAsked', true); saveBed();
     if (!was && NATIVE.askNotifications) NATIVE.askNotifications(); renderBed();
   }
-  else if (el.id === 'alarmOn') { S.alarm.on = el.checked; saveAlarm(); }
+  else if (el.id === 'alarmOn' || el.id === 'alarmOnTop') { S.alarm.on = el.checked; saveAlarm(); }
   else if (el.id === 'snoozeOn') { S.alarm.snooze = el.checked; saveAlarm(); }
   else if (el.id === 'alarmTime' && el.value) {
     const [h, m] = el.value.split(':').map(Number);
@@ -1072,7 +1214,7 @@ window.CineApp = {
   next() { if (S.mode) { if (S.playing) playTrack(nextTrack(), false); else { S.cur = null; start(); } } },
   back() {
     const k = window.DuriupKit; if (k && k.sysBack && k.hist()) return k.sysBack();   // 1225 kit 1.4.19: 뒤로 = 바로 전 화면, 홈에서는 "한 번 더 누르면 나가요" [KIL 1225]. 아래는 kit 가 없을 때만
-    for (const id of ['#howSheet', '#timerSheet', '#alarmSoundSheet', '#mixSheet'])
+    for (const id of ['#howSheet', '#pickSheet', '#timerSheet', '#alarmSoundSheet', '#mixSheet'])
       if (!$(id).hidden) { $(id).hidden = true; pv.pause(); return true; }
     const dk = document.querySelector('.dk-ov');            // kit 창(의견·앱 더 보기·설치 안내)
     if (dk) { const x = dk.querySelector('[data-dk-close]'); if (x) x.click(); else dk.remove(); return true; }
@@ -1221,7 +1363,6 @@ function renderWeekly() {
   MODES.forEach((m) => (S.data.modes[m] ? S.data.modes[m].tracks : []).forEach((id) => (S.trackMode[id] = m)));
   if (store.get('weekly', null)) applyWeekly(store.get('weekly', null));   // 지난번 받은 시간표로 바로(새 것은 아래에서)
   S.favs = S.favs.filter((id) => S.data.tracks[id]);
-  if (S.data.channel) { $('#ytLink').href = S.data.channel; $('#ytLink').hidden = $('#ytSep').hidden = false; }
   if (NATIVE) document.body.classList.add('native');
   if (IOS) document.body.classList.add('ios');
   loadDL();
@@ -1245,7 +1386,7 @@ function renderWeekly() {
       // 방문 통계(GA, kit 기본 측정 ID)·꼬리표 ?src= — 공개 웹판에서만. 안드로이드 앱·로컬 미리보기는 끔 [1130 공동지시, 처리방침 웹판 단락]
       stats: !NATIVE && location.hostname === 'cine.duriup.com.br',
       // 뒤로 가기 = 바로 전 단계(kit nav, 웹앱 공통 주의): 열린 창·재생 화면·호흡을 닫고, 없으면 바로 전 탭, 홈에서만 나감 [실측 1210 개인폰: 재생 화면에서 뒤로 = 앱 나감]
-      nav: { home: 'home', direct: true, tab: S.tab, overlays: ['#howSheet', '#timerSheet', '#alarmSoundSheet', '#mixSheet', '#breath', '#player'], showTab: (id) => showTab(id) }
+      nav: { home: 'home', direct: true, tab: S.tab, overlays: ['#howSheet', '#pickSheet', '#timerSheet', '#alarmSoundSheet', '#mixSheet', '#breath', '#player'], showTab: (id) => showTab(id) }
     });
     // kit 가 뒤로 가기로 창을 닫을 때는 hidden 만 바꾼다 → 단추로 닫을 때와 같은 정리를 여기서
     const onHide = (sel, fn) => new MutationObserver(() => { if ($(sel).hidden) fn(); }).observe($(sel), { attributes: true, attributeFilter: ['hidden'] });
@@ -1264,6 +1405,7 @@ function renderWeekly() {
     DuriupKit.mountHead({ mount: '#dkHead', help: openHow });   // 머리줄 (?) = 사용법 창 · 테마 · 언어 [KIL 1213]
     moveHead(S.tab);
   }
+  addEventListener('scroll', () => document.body.classList.toggle('scrolled', window.scrollY > 8), { passive: true });
   checkWake();
   if (S.bed.on) saveBed();
   if (!checkBed() && new URLSearchParams(location.search).get('go') === 'sono') showTab('sleep');
