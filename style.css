@@ -173,7 +173,7 @@ html.dk-dock-off #dk-upbar, .in-player #dk-upbar { display: none; }
 
 /* 타이머 시트 */
 .sheet { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 40; display: flex; align-items: flex-end; justify-content: center; }
-.sheet-box { background: #17130f; border: 1px solid var(--line); border-radius: 24px 24px 0 0; padding: 20px 16px calc(env(safe-area-inset-bottom) + 24px); width: 100%; max-width: 560px; }
+.sheet-box { background: #17130f; border: 1px solid var(--line); border-radius: 24px 24px 0 0; padding: 20px 16px calc(env(safe-area-inset-bottom) + 24px); width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; }
 .sheet-title { font-family: var(--serif); font-size: 22px; margin: 0 0 14px; }
 .sheet-row { display: flex; flex-wrap: wrap; gap: 10px; }
 
@@ -345,12 +345,19 @@ body.sleep-dim .mini { display: none; }
 .times { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .times button { min-height: 40px; padding: 4px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font-size: 13px; line-height: 1.2; }
 .times button.on { border-color: var(--gold); color: var(--gold); background: var(--gold-soft); font-weight: 700; }
+.times button.wide { grid-column: 1 / -1; }
+.cus { display: flex; align-items: center; gap: 10px; }
+.cus label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; font-size: 14px; white-space: nowrap; }
+.cus select { flex: 1; min-width: 0; min-height: 44px; padding: 4px 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: inherit; font-size: 18px; }
+.cus .btn-gold { flex: none; width: auto; margin: 0; min-height: 44px; padding: 8px 18px; }
+.cus .btn-gold:disabled { opacity: .4; }
 .nl { display: flex; align-items: center; gap: 10px; min-height: 46px; border-top: 1px solid var(--line); margin-top: 10px; font-size: 13px; text-align: left; }
 .nl > span:first-child { margin-right: auto; }
 .nl .switch { width: 52px; }
 .nl .switch span { margin: 0; }
 .night .dock { position: sticky; bottom: var(--dk-bottom, 56px); z-index: 4; margin: 4px -16px 0; padding: 8px 16px 8px; background: linear-gradient(to bottom, rgba(13,11,9,0), var(--bg) 12px); }
 .has-mini .night .dock { bottom: calc(var(--dk-bottom, 56px) + 72px); }
+@media (max-height: 500px) { .night .dock, .has-mini .night .dock { position: static; background: none; } }   /* 가로 화면: 시작 단추가 고르는 것을 가리지 않게 */
 .sum { text-align: center; font-size: 13px; color: var(--gold); margin: 2px 0 8px; line-height: 1.35; }
 .run { text-align: center; }
 .run p { margin: 0; }
@@ -557,3 +564,19 @@ body.ios .slider.music { display: none; }
 
 /* 의견 칸(kit) 글씨 16px 아래면 아이폰 사파리가 화면을 확대하고 안 돌아온다 [실측 Cambio 1222] */
 html body .dk-sh textarea, html body .dk-sh input:not([type=checkbox]):not([type=radio]) { font-size: 16px; }
+
+/* 가로 화면(낮은 화면): 재생 화면은 왼쪽 그림·오른쪽 조작. 넘치면 밀어서 본다 [KIL 1228] */
+@media (orientation: landscape) and (max-height: 500px) {
+  .player { display: grid; grid-template-columns: 44% 1fr; grid-auto-rows: max-content; column-gap: 18px; align-content: start; overflow-y: auto; }
+  .player .top { grid-column: 1 / -1; }
+  .player .movie { grid-column: 1; grid-row: 2 / span 3; margin-top: 8px; align-self: start; }
+  .player .now, .player .bg-off, .player .controls { grid-column: 2; }
+  .player .now { margin-top: 4px; }
+  .player .track-title { font-size: 24px; }
+  .player .track-album { margin-top: 4px; }
+  .player .mv-link { margin-top: 8px; }
+  .player .bg-off { justify-self: center; }
+  .player .controls { margin: 12px 0 8px; gap: 10px; }
+  .player .play { width: 64px; height: 64px; }
+  .player .mixer { grid-column: 1 / -1; }
+}

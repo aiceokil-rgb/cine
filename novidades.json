@@ -1,5 +1,27 @@
 [
  {
+  "v": "1.0.13",
+  "urgent": false,
+  "items": [
+   {
+    "p": {
+     "pt": "O tempo para desligar só tinha opções fixas de 15 em 15 minutos ou mais",
+     "es": "El tiempo de apagado solo tenía opciones fijas",
+     "en": "The sleep timer only offered fixed choices",
+     "ko": "끌 시간을 정해진 값에서만 고를 수 있었어요",
+     "zh": "定时关闭只能选固定时长"
+    },
+    "f": {
+     "pt": "Agora você escolhe horas e minutos como quiser, e fica salvo",
+     "es": "Ahora eliges horas y minutos como quieras, y se queda guardado",
+     "en": "Now you can set any hours and minutes, and it is remembered",
+     "ko": "이제 시간과 분을 1분 단위로 직접 정할 수 있고, 다음에도 그대로 남아요",
+     "zh": "现在可以自由设定小时和分钟,并会记住"
+    }
+   }
+  ]
+ },
+ {
   "v": "1.0.12",
   "urgent": false,
   "items": [
