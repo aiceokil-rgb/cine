@@ -351,6 +351,7 @@ body.sleep-dim .mini { display: none; }
 .cus select { flex: 1; min-width: 0; min-height: 44px; padding: 4px 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: inherit; font-size: 18px; }
 .cus .btn-gold { flex: none; width: auto; margin: 0; min-height: 44px; padding: 8px 18px; }
 .cus .btn-gold:disabled { opacity: .4; }
+@media (max-width: 340px) { .cus { flex-wrap: wrap; } .cus .btn-gold { flex-basis: 100%; } }   /* 글자를 크게 키운 좁은 화면: 분 숫자가 눌리지 않게 */
 .nl { display: flex; align-items: center; gap: 10px; min-height: 46px; border-top: 1px solid var(--line); margin-top: 10px; font-size: 13px; text-align: left; }
 .nl > span:first-child { margin-right: auto; }
 .nl .switch { width: 52px; }

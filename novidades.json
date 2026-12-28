@@ -1,5 +1,27 @@
 [
  {
+  "v": "1.0.14",
+  "urgent": false,
+  "items": [
+   {
+    "p": {
+     "pt": "Com o texto ampliado, os minutos não apareciam ao escolher o tempo",
+     "es": "Con el texto ampliado, los minutos no se veían al elegir el tiempo",
+     "en": "With larger text, the minutes were hidden when choosing a time",
+     "ko": "글자를 크게 하면 직접 정하기의 분 숫자가 안 보였어요",
+     "zh": "放大文字后,自定义时长里的分钟数看不到"
+    },
+    "f": {
+     "pt": "Agora o botão vai para a linha de baixo e os números aparecem",
+     "es": "Ahora el botón baja a otra línea y los números se ven",
+     "en": "The button now moves to its own line so the numbers show",
+     "ko": "이제 단추가 아랫줄로 내려가고 숫자가 보여요",
+     "zh": "现在按钮换到下一行,数字清晰可见"
+    }
+   }
+  ]
+ },
+ {
   "v": "1.0.13",
   "urgent": false,
   "items": [
