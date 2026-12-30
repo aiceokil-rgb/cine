@@ -1,5 +1,27 @@
 [
 {
+ "v": "1.0.17",
+ "urgent": false,
+ "items": [
+  {
+   "p": {
+    "pt": "Com letra grande no celular, o botão Começar a dormir cobria os tempos e a tela ficava mais larga que o aparelho",
+    "es": "Con letra grande en el móvil, el botón Empezar a dormir tapaba los tiempos y la pantalla quedaba más ancha que el aparato",
+    "en": "With large phone text, the Start sleeping button covered the timer choices and the screen grew wider than the phone",
+    "ko": "폰 글씨를 크게 하면 잠들기 시작 단추가 끄는 시간을 덮고, 화면이 옆으로 넘쳤어요",
+    "zh": "手机字体调大时，开始睡眠按钮会挡住关闭时间，页面还会超出屏幕宽度"
+   },
+   "f": {
+    "pt": "Com letra grande, o botão fica depois das opções e tudo cabe na largura da tela",
+    "es": "Con letra grande, el botón queda después de las opciones y todo cabe a lo ancho",
+    "en": "With large text the button now comes after the choices and everything fits the width",
+    "ko": "큰 글씨에서는 단추가 고르는 것 뒤에 오고, 모두 화면 폭 안에 들어와요",
+    "zh": "大字体时按钮排在选项之后，内容都能在屏幕宽度内显示"
+   }
+  }
+ ]
+},
+{
  "v": "1.0.16",
  "urgent": false,
  "items": [

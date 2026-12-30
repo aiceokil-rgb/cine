@@ -148,6 +148,18 @@ function recommendedMode() {
 }
 
 // ---------- 탭 ----------
+// 글자 크기를 키운 폰(안드로이드 앱·인스타 안 창)이나 시작 단추 묶음이 화면의 1/3 가까이 되는 작은 화면 = body.bigtext [1230]
+function fitBig() {
+  const m = document.createElement('span'); m.textContent = 'M';
+  m.style.cssText = 'position:absolute;visibility:hidden;font:20px/1 sans-serif';
+  document.body.appendChild(m);
+  const z = m.offsetHeight / 20; m.remove();
+  document.body.style.setProperty('--z', Math.max(1, z));
+  const d = document.querySelector('.night .dock');
+  document.body.classList.toggle('bigtext', z > 1.2 || (!!d && d.offsetHeight > innerHeight * 0.3));
+}
+addEventListener('resize', fitBig);
+
 function showTab(name) {
   if (name === 'sleep' && S.tab !== 'sleep') S.sleepTouched = false;
   S.tab = name;
@@ -157,6 +169,7 @@ function showTab(name) {
   window.scrollTo(0, 0);
   if (window.DuriupKit) DuriupKit.navTab(name);   // 뒤로 가기 = 바로 전 탭(kit nav)
   ({ home: renderHome, music: renderMusic, sounds: renderSounds, sleep: renderSleep, info: renderInfo })[name]();
+  fitBig();
   moveHead(name);
 }
 
@@ -168,7 +181,7 @@ function moveHead(name) {
 
 // ---------- 정보: 채널·사용법·문의 ----------
 const CONTACT = 'contato@duriup.com.br';
-const APP_VERSION = '1.0.16';   // sw.js 의 v · novidades.json 맨 앞 판과 같게
+const APP_VERSION = '1.0.17';   // sw.js 의 v · novidades.json 맨 앞 판과 같게
 const SHARE_URL = 'https://cine.duriup.com.br/';
 const SHARE_TEXT = {
   pt: 'Música de cinema para focar, relaxar e dormir — grátis, no navegador:',

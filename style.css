@@ -359,6 +359,20 @@ body.sleep-dim .mini { display: none; }
 .night .dock { position: sticky; bottom: var(--dk-bottom, 56px); z-index: 4; margin: 4px -16px 0; padding: 8px 16px 8px; background: linear-gradient(to bottom, rgba(13,11,9,0), var(--bg) 12px); }
 .has-mini .night .dock { bottom: calc(var(--dk-bottom, 56px) + 72px); }
 @media (max-height: 500px) { .night .dock, .has-mini .night .dock { position: static; background: none; } }   /* 가로 화면: 시작 단추가 고르는 것을 가리지 않게 */
+/* 글씨·화면을 크게 해 둔 폰 [1230]: 글씨는 그대로 두고 자리를 늘림. body.bigtext 는 app.js fitBig 이 붙임 */
+body.bigtext .night .dock { position: static; background: none; }   /* 시작 단추가 시간 단추를 덮지 않게 글 흐름 안으로 */
+body.bigtext .what { grid-template-columns: minmax(0, 1fr); }   /* 낱말이 중간에서 끊기지 않게 한 줄에 하나 */
+body.bigtext .what button { grid-auto-flow: column; justify-content: center; min-height: 52px; }
+body.bigtext .times, body.bigtext .plaques { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+body.bigtext .nl { flex-wrap: wrap; justify-content: flex-end; }
+body.bigtext .nl > span:first-child { flex-basis: 100%; }
+body.bigtext .out { white-space: normal; }
+body.bigtext .run-btns { grid-auto-flow: row; }
+body.bigtext .row-between, body.bigtext .set-row { flex-wrap: wrap; }
+body.bigtext .row-between .card-title { min-width: 0; overflow-wrap: anywhere; }
+body.bigtext .time-in, body.bigtext .bed-row .time-in { min-width: 0; max-width: 100%; }
+body.bigtext .count { font-size: min(66px, calc(80px / var(--z, 1))); }   /* 남은 시간: 보통보다 크되 화면 폭 안 */
+.what button, .times button, .plaque, .pl-name, .nl > span:first-child { min-width: 0; overflow-wrap: anywhere; }
 .sum { text-align: center; font-size: 13px; color: var(--gold); margin: 2px 0 8px; line-height: 1.35; }
 .run { text-align: center; }
 .run p { margin: 0; }
