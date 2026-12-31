@@ -1,5 +1,27 @@
 [
 {
+ "v": "1.0.18",
+ "urgent": false,
+ "items": [
+  {
+   "p": {
+    "pt": "No navegador, o app não seguia a letra grande do celular",
+    "es": "En el navegador, la app no seguía la letra grande del teléfono",
+    "en": "In the browser, the app ignored your phone’s large text",
+    "ko": "브라우저에서는 폰 글씨를 키워도 앱 글자가 그대로였어요",
+    "zh": "在浏览器中，应用不会跟随手机的大字体"
+   },
+   "f": {
+    "pt": "Em “Mais” agora há “Tamanho da letra”: normal, grande ou muito grande",
+    "es": "En “Más” ahora hay “Tamaño de letra”: normal, grande o muy grande",
+    "en": "“More” now has “Text size”: normal, large or extra large",
+    "ko": "“더 보기”에 “글자 크기”가 생겼어요: 보통·크게·아주 크게",
+    "zh": "“更多”中新增“字体大小”：标准、大、超大"
+   }
+  }
+ ]
+},
+{
  "v": "1.0.17",
  "urgent": false,
  "items": [
