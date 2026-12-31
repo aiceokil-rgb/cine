@@ -181,7 +181,7 @@ function moveHead(name) {
 
 // ---------- 정보: 채널·사용법·문의 ----------
 const CONTACT = 'contato@duriup.com.br';
-const APP_VERSION = '1.0.18';   // sw.js 의 v · novidades.json 맨 앞 판과 같게
+const APP_VERSION = '1.0.19';   // sw.js 의 v · novidades.json 맨 앞 판과 같게
 const SHARE_URL = 'https://cine.duriup.com.br/';
 const SHARE_TEXT = {
   pt: 'Música de cinema para focar, relaxar e dormir — grátis, no navegador:',
@@ -1279,7 +1279,7 @@ document.addEventListener('change', (e) => {
   }
 });
 document.addEventListener('focusout', (e) => { if (e.target.id === 'bedTime' && !NATIVE) e.target.value = bedTime(); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { CineApp.resume(); playVid(); } else $('#screenVid').pause(); });
+document.addEventListener('visibilitychange', () => { document.body.classList.toggle('still', document.hidden); if (!document.hidden) { CineApp.resume(); playVid(); } else $('#screenVid').pause(); });
 
 // ---------- 안드로이드 앱이 부르는 것(알림창 버튼·뒤로 가기·다시 열기) ----------
 // 안드로이드 앱은 폰의 글자 크기 설정만큼 글자가 커진다 → 배율을 재서 폭이 정해진 글자(시각·앱 이름)만 맞춘다 [1224]

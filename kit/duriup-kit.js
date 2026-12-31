@@ -30,6 +30,7 @@
  *  4) Mais(더보기) 탭 틀 — 모든 앱 같은 칸·순서·모양 (DuriupKit.mountMais) [1128]
  *  5) 방문 통계 + 꼬리표 ?src= (DuriupKit.stats 또는 init 의 stats:true) [1128], 처음 꼬리표 읽기 DuriupKit.src() [1206]
  *  6) 뒤로 가기 = 바로 전 단계(창 닫기 → 전 탭), 앱이 바로 닫히지 않게 (init 의 nav) [1130]
+ *     1.7.1: 탭 이름이 낱말 가운데서 끊기지 않게 · 뒤흐림 두 곳 뺌(값싼 폰에서 무거움).
  *     1.7.0 [KIL 1230, 글자 크게]: 더 보기에 보통·크게·아주 크게(화면 폭을 좁게 알림, DuriupKit.textSize). 폰 글자를 키운 사람에게 한 번 물음.
  *     1.6.0 [KIL 1230, 큰 글씨·큰 화면]: 업데이트 알림은 떠 있지 않고 화면 맨 위에 자리 차지(updates.barMount 로 자리 지정) · ‹ › 는 밑에 누를 것·숫자가 있으면 비킴, 화면에 data-dk-noarrows 가 있거나 DuriupKit.arrows(false) 면 숨김 · 아래 탭·띠는 높이를 고정하지 않음(이름 두 줄, 글씨 상한 탭 1.3배·띠 1.2배) · --dk-tabh·--dk-bottom 은 잰 높이
  *     1.5.0 [KIL 1227]: kit 가 자리·크기·모양까지 정함 — 아래 탭 56px(tabs) · 홍보 띠는 탭 바로 위 고정 46px · ‹ › 는 띠 위 왼쪽 작은 한 쌍 · 설치 띠 새 모양(✕ 뒤에도 작은 설치 단추) · 업데이트 창(updates, dk-sw.js) · '돌아가기' 없앰 · 1.5.1: 다른 우리 앱 여는 링크는 그대로 둠 — 설치한 앱에선 덮개 창(쓰던 앱은 남음). intent 는 새 탭이 안 되고 온 곳(referrer)을 지워 설치 단추가 숨음 [회사폰 1227]
@@ -314,7 +315,7 @@ function cssMais(){
  ':where(.dk-m,.dk-m *){margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}'+ // :where = 힘 0, 다른 부품 규칙을 덮지 않음
  ':where(.dk-m) :where(button,input,select,textarea){font-family:inherit}:where(.dk-m) button{touch-action:manipulation}'+
  '.dk-m{line-height:1.55;color:'+T1+'}'+
- '.dk-m-card{background:var(--surf,rgba(127,127,127,.04));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid '+BD+';border-radius:20px;padding:18px;box-shadow:var(--sh,0 8px 28px rgba(16,48,32,.10))}'+
+ '.dk-m-card{background:var(--surf,rgba(127,127,127,.04));border:1px solid '+BD+';border-radius:20px;padding:18px;box-shadow:var(--sh,0 8px 28px rgba(16,48,32,.10))}'+
  '.dk-m-card h3{font-family:\'Outfit\',sans-serif;font-size:1.12rem;font-weight:700;color:'+T1+';letter-spacing:-.02em}'+
  '.dk-m-card .dk-m-sub{font-size:.85rem;color:'+T2+';margin-top:2px;margin-bottom:12px}'+
  '.dk-m-col{display:flex;flex-direction:column;gap:14px}'+
@@ -1185,7 +1186,7 @@ function css15(){
  '@media(max-width:340px){.dk-ibar:not(.dk-ibar-mini){gap:6px;padding:8px 6px 8px 8px}.dk-ibar img{width:32px;height:32px;border-radius:8px}.dk-ibar b{font-size:.84rem}.dk-ibar span{font-size:.68rem}.dk-ibar .dk-go{padding:0 9px;font-size:.76rem}.dk-ibar .dk-ix{width:30px;margin:0 -5px 0 -4px}}'+
  /* 아래 탭 56 */
  'html.dk-dock .dk-tabs{height:auto!important;min-height:'+TB+'!important;padding-top:0!important;padding-bottom:'+SA+'!important;box-sizing:border-box!important}'+
- 'html.dk-dock .dk-tabs svg{width:22px!important;height:22px!important;flex:none}html.dk-dock .dk-tabs :is(button,a){font-size:calc(11px * var(--dk-ft,1))!important;line-height:1.2!important;height:auto!important;min-height:56px!important;padding-top:2px!important;padding-bottom:2px!important;margin-top:0!important;justify-content:center!important;min-width:44px!important;white-space:normal!important;overflow:visible!important;text-align:center;word-break:keep-all;overflow-wrap:anywhere}'+
+ 'html.dk-dock .dk-tabs svg{width:22px!important;height:22px!important;flex:none}html.dk-dock .dk-tabs :is(button,a){font-size:calc(11px * var(--dk-ft,1) * var(--dk-fit,1))!important;line-height:1.2!important;height:auto!important;min-height:56px!important;padding-top:2px!important;padding-bottom:2px!important;margin-top:0!important;justify-content:center!important;min-width:44px!important;white-space:normal!important;overflow:visible!important;text-align:center;word-break:keep-all;overflow-wrap:anywhere}'+
  'html.dk-dock .dk-tabs :is(button,a) span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-width:100%}'+
  /* 띠 */
  'html.dk-dock{--dk-strip:var(--dk-striph,46px);--dk-bottom:calc(var(--dk-tabh,'+TB+') + var(--dk-strip))}html.dk-dock.dk-dock-off{--dk-strip:0px}'+
@@ -1196,7 +1197,7 @@ function css15(){
  '@media(max-width:340px){#dk-dock .dk-strip{gap:6px;padding:0 6px 0 8px}#dk-dock .dk-ad{gap:8px}#dk-dock .dk-btn{padding:2px 8px}}'+
  '@media print{#dk-dock,#dk-nv,#dk-upbar,.dk-ibar{display:none!important}}'+
  /* ‹ › */
- 'html.dk-dock #dk-nv.dk-nv-solo{left:10px!important;bottom:calc(var(--dk-bottom) + 8px + var(--dk-lift,0px))!important;border-radius:999px!important;background:'+BG+'!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 3px 10px rgba(0,0,0,.16)!important;transition:transform .2s,opacity .2s}'+
+ 'html.dk-dock #dk-nv.dk-nv-solo{left:10px!important;bottom:calc(var(--dk-bottom) + 8px + var(--dk-lift,0px))!important;border-radius:999px!important;background:'+BG+'!important;box-shadow:0 3px 10px rgba(0,0,0,.16)!important;transition:transform .2s,opacity .2s}'+
  'html.dk-dock #dk-nv.dk-nv-solo button{width:44px!important;height:44px!important}html.dk-dock #dk-nv.dk-nv-solo svg{width:21px!important;height:21px!important}'+
  'html.dk-dock #dk-nv.dk-nv-solo.dk-nv-hide{opacity:0;transform:translateY(14px);pointer-events:none}html.dk-dock #dk-nv.dk-nv-solo.dk-nv-cover{opacity:0;visibility:hidden;pointer-events:none}html.dk-dock #dk-nv-sp{display:none}'+
  /* 업데이트 창 */
@@ -1219,6 +1220,15 @@ function txZoom(){var de=document.documentElement,z=window.__dkTextZoom;
  return Math.max(1,z);}
 function zoomSync(){var de=document.documentElement,z=txZoom();var ft=Math.min(1,1.3/z).toFixed(3),fs=Math.min(1,1.2/z).toFixed(3);
  if(de.style.getPropertyValue('--dk-ft')!==ft)de.style.setProperty('--dk-ft',ft);if(de.style.getPropertyValue('--dk-fs')!==fs)de.style.setProperty('--dk-fs',fs);}
+/* 1.7.1 [SorteMax 1230] 탭 이름이 낱말 가운데서 끊기면(Gerado/r) 그때만 글자를 줄임(가장 작게 0.75배) */
+var TFX=null;
+function tabFit(tb){var de=document.documentElement,now=+de.style.getPropertyValue('--dk-fit')||1,k=1;
+ try{if(!TFX)TFX=document.createElement('canvas').getContext('2d');
+  [].forEach.call(tb.querySelectorAll('button,a'),function(b){var room=b.clientWidth-4;if(room<=0)return;
+   var w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var e=n.parentElement,st=getComputedStyle(e);if(st.display==='none'||st.position==='absolute')continue;
+    TFX.font=st.fontWeight+' '+st.fontSize+' '+st.fontFamily;var ls=parseFloat(st.letterSpacing)||0;
+    n.textContent.split(/\s+/).forEach(function(x){if(x.length<2)return;var need=(TFX.measureText(x).width+ls*x.length)/now;if(need>room)k=Math.min(k,room/need);});}});}catch(e){return;}
+ var v=Math.max(.75,Math.floor(k*50)/50);if(v!==now)de.style.setProperty('--dk-fit',v);}
 function dockSize(tb,d){var de=document.documentElement,t=tb&&tb.offsetHeight,h=d.offsetHeight;
  if(t&&de.style.getPropertyValue('--dk-tabh')!==t+'px')de.style.setProperty('--dk-tabh',t+'px');
  if(h&&de.style.getPropertyValue('--dk-striph')!==h+'px')de.style.setProperty('--dk-striph',h+'px');}
@@ -1227,6 +1237,7 @@ function dockSync(){var d=document.getElementById('dk-dock');if(!d)return;zoomSy
  if(!off&&(OPEN.length||document.querySelector('.dk-ov,.dk-ovn')||typing()&&matchMedia('(pointer:coarse)').matches))off=true;
  if(!off&&C.dockHide)try{off=!!C.dockHide();}catch(e){}
  var de=document.documentElement;if(de.classList.contains('dk-dock-off')!==off)de.classList.toggle('dk-dock-off',off);
+ if(tb&&h)tabFit(tb);
  dockSize(tb,d);
  var n=document.getElementById('dk-nv');if(n){var no=!!(OPEN.length||typing()||!h||NAV.off);if(n.hidden!==no)n.hidden=no;nvCover(n);}}
 /* 1.5.3: 굴리기 전에 ‹ › 자리에 글·숫자·적는 칸·단추가 있으면 비킴(굴리면 다시 나옴) */
@@ -1318,7 +1329,7 @@ function nextShow(n,anchor){if(!anchor.isConnected)return;
  if(fresh)tr('next_show',{to:n.to});}
 try{tsInit();}catch(e){}
 window.DuriupKit={next:next,textSize:function(v){if(v===0||v===1||v===2)tsSet(v,'app');return tsGet();},
- version:'1.7.0',
+ version:'1.7.1',
  update:upOpen,busy:upBusy,
  init:function(opt){
   for(var k in opt)if(Object.prototype.hasOwnProperty.call(opt,k))C[k]=opt[k];

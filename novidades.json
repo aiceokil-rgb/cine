@@ -1,5 +1,27 @@
 [
 {
+ "v": "1.0.19",
+ "urgent": false,
+ "items": [
+  {
+   "p": {
+    "pt": "Em celular simples o app travava e gastava bateria",
+    "es": "En teléfonos sencillos la app se trababa y gastaba batería",
+    "en": "On low-end phones the app stuttered and drained the battery",
+    "ko": "값싼 폰에서 화면이 버벅이고 배터리를 더 썼어요",
+    "zh": "在低端手机上应用卡顿且耗电"
+   },
+   "f": {
+    "pt": "Tiramos os efeitos pesados: rola mais liso e fica quase igual",
+    "es": "Quitamos los efectos pesados: se desliza más suave y se ve casi igual",
+    "en": "Heavy effects removed: smoother scrolling, nearly the same look",
+    "ko": "무거운 효과를 뺐어요. 더 매끄럽고 모양은 거의 같아요",
+    "zh": "去掉了耗资源的效果：滑动更流畅，外观几乎不变"
+   }
+  }
+ ]
+},
+{
  "v": "1.0.18",
  "urgent": false,
  "items": [
