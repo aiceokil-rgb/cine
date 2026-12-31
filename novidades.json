@@ -1,5 +1,27 @@
 [
 {
+ "v": "1.0.20",
+ "urgent": true,
+ "items": [
+  {
+   "p": {
+    "pt": "No Samsung Internet, instalar o app podia ser bloqueado pelo celular",
+    "es": "En Samsung Internet, el teléfono podía bloquear la instalación",
+    "en": "In Samsung Internet the phone could block the install",
+    "ko": "삼성 인터넷에서 설치하면 폰이 막거나 검사를 물었어요",
+    "zh": "用三星浏览器安装时，手机可能会拦截"
+   },
+   "f": {
+    "pt": "Agora o app pede para abrir no Chrome e instalar por lá",
+    "es": "Ahora la app indica abrirla en Chrome e instalar desde allí",
+    "en": "The app now asks you to open it in Chrome and install there",
+    "ko": "이제 크롬에서 열어 설치하도록 알려 드려요",
+    "zh": "现在会提示用 Chrome 打开后安装"
+   }
+  }
+ ]
+},
+{
  "v": "1.0.19",
  "urgent": false,
  "items": [

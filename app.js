@@ -181,7 +181,7 @@ function moveHead(name) {
 
 // ---------- 정보: 채널·사용법·문의 ----------
 const CONTACT = 'contato@duriup.com.br';
-const APP_VERSION = '1.0.19';   // sw.js 의 v · novidades.json 맨 앞 판과 같게
+const APP_VERSION = '1.0.20';   // sw.js 의 v · novidades.json 맨 앞 판과 같게
 const SHARE_URL = 'https://cine.duriup.com.br/';
 const SHARE_TEXT = {
   pt: 'Música de cinema para focar, relaxar e dormir — grátis, no navegador:',
@@ -1462,6 +1462,8 @@ function renderWeekly() {
       app: 'cine', appName: 'Cinema Ballad', lang: () => S.lang,
       houseUrl: 'https://sortemax.duriup.com.br/house-ads.json', houseFallback: fallback,
       email: CONTACT, storePrefix: 'cs_dk_',
+      // 이 브라우저에 적어 둔 것(좋아요·믹스·수면·알람)이 있으면 '크롬으로 안 따라가요'를 함께 보임 [kit 1.7.4]
+      temDados: () => ['favs', 'mixes', 'sleep', 'alarm', 'bed'].some((k) => localStorage.getItem('cs.' + k) !== null),
       // kit 1.5 [KIL 1227]: 아래 탭 56px·홍보 띠·‹ › 는 kit 가 자리를 정함. 재생 화면·호흡에서는 띠를 숨기고 업데이트 창도 미룸
       tabs: '#nav', dockHide: () => document.body.classList.contains('in-player'),
       updates: NATIVE ? null : { notes: 'novidades.json', busy: () => document.body.classList.contains('in-player') },
