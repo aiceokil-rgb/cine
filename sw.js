@@ -7,9 +7,9 @@ const IMG = 'cine-img-v1';   // 본 그림은 남겨 두어 인터넷 없이도 
 // 곡·배경 소리·그림·영상은 판과 따로(아래 listener 가 맡음)
 const MEDIA_PATH = /\/(audio|snd|img|video|weekly)\//;
 dkSW({
-  app: 'cine', v: '1.0.20',
+  app: 'cine', v: '1.0.21',
   // 페이지가 실제로 부르는 주소 그대로(?v 포함). js·css 는 빠짐없이
-  shell: ['/', '/index.html', '/style.css', '/kit/duriup-kit.js?v=1740', '/i18n.js', '/ambient.js', '/app.js',
+  shell: ['/', '/index.html', '/style.css', '/kit/duriup-kit.js?v=1760', '/i18n.js', '/ambient.js', '/app.js',
     '/manifest.json', '/data/tracks.json', '/data/house-ads.json', '/icons/icon-192.png', '/icons/qr-cine.svg'],
   old: (k) => /^cine-shell-/.test(k),   // 옛 셸 캐시만 지움(곡·소리·그림 캐시는 남김)
   live: (u) => MEDIA_PATH.test(u.pathname)

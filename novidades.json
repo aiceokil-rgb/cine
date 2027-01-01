@@ -1,136 +1,174 @@
 [
-{
- "v": "1.0.20",
- "urgent": true,
- "items": [
-  {
-   "p": {
-    "pt": "No Samsung Internet, instalar o app podia ser bloqueado pelo celular",
-    "es": "En Samsung Internet, el teléfono podía bloquear la instalación",
-    "en": "In Samsung Internet the phone could block the install",
-    "ko": "삼성 인터넷에서 설치하면 폰이 막거나 검사를 물었어요",
-    "zh": "用三星浏览器安装时，手机可能会拦截"
+ {
+  "v": "1.0.21",
+  "urgent": false,
+  "items": [
+   {
+    "p": {
+     "pt": "Quem chegava pela primeira vez via a janela de novidades, e o idioma escolhido se perdia ao passar para o Chrome",
+     "es": "Quien llegaba por primera vez veía la ventana de novedades, y el idioma elegido se perdía al pasar a Chrome",
+     "en": "First-time visitors saw the what's-new window, and the chosen language was lost when moving to Chrome",
+     "ko": "처음 온 분께 '바뀐 것' 창이 뜨고, 크롬으로 넘기면 고른 언어가 풀렸어요",
+     "zh": "初次使用者会看到更新窗口，转到 Chrome 后所选语言会丢失"
+    },
+    "f": {
+     "pt": "A janela não aparece mais na primeira visita, e o idioma segue para o Chrome",
+     "es": "La ventana ya no aparece en la primera visita y el idioma pasa a Chrome",
+     "en": "The window no longer shows on a first visit, and the language carries over to Chrome",
+     "ko": "처음에는 창을 안 띄우고, 고른 언어를 크롬에서 이어 써요",
+     "zh": "首次访问不再弹出，语言会带到 Chrome"
+    }
    },
-   "f": {
-    "pt": "Agora o app pede para abrir no Chrome e instalar por lá",
-    "es": "Ahora la app indica abrirla en Chrome e instalar desde allí",
-    "en": "The app now asks you to open it in Chrome and install there",
-    "ko": "이제 크롬에서 열어 설치하도록 알려 드려요",
-    "zh": "现在会提示用 Chrome 打开后安装"
+   {
+    "p": {
+     "pt": "Logo depois de apagar o app, faltava o botão para instalar de novo",
+     "es": "Justo después de borrar la app, faltaba el botón para instalarla otra vez",
+     "en": "Right after removing the app, there was no button to install it again",
+     "ko": "앱을 지운 직후에는 다시 설치하는 단추가 없었어요",
+     "zh": "刚删除应用后，找不到重新安装的按钮"
+    },
+    "f": {
+     "pt": "Agora aparece “como instalar”; no iPhone avisamos que o que foi salvo no navegador não vai para o ícone",
+     "es": "Ahora aparece “cómo instalar”; en iPhone avisamos que lo guardado en el navegador no pasa al ícono",
+     "en": "A “how to install” button now shows; on iPhone we note that what you saved in the browser does not move to the icon",
+     "ko": "'설치 방법'이 보이고, 아이폰에서는 적어 둔 것이 아이콘으로 안 따라간다고 알려요",
+     "zh": "现在会显示“安装方法”；iPhone 上会提示浏览器中的记录不会带到图标"
+    }
    }
-  }
- ]
-},
-{
- "v": "1.0.19",
- "urgent": false,
- "items": [
-  {
-   "p": {
-    "pt": "Em celular simples o app travava e gastava bateria",
-    "es": "En teléfonos sencillos la app se trababa y gastaba batería",
-    "en": "On low-end phones the app stuttered and drained the battery",
-    "ko": "값싼 폰에서 화면이 버벅이고 배터리를 더 썼어요",
-    "zh": "在低端手机上应用卡顿且耗电"
-   },
-   "f": {
-    "pt": "Tiramos os efeitos pesados: rola mais liso e fica quase igual",
-    "es": "Quitamos los efectos pesados: se desliza más suave y se ve casi igual",
-    "en": "Heavy effects removed: smoother scrolling, nearly the same look",
-    "ko": "무거운 효과를 뺐어요. 더 매끄럽고 모양은 거의 같아요",
-    "zh": "去掉了耗资源的效果：滑动更流畅，外观几乎不变"
+  ]
+ },
+ {
+  "v": "1.0.20",
+  "urgent": true,
+  "items": [
+   {
+    "p": {
+     "pt": "No Samsung Internet, instalar o app podia ser bloqueado pelo celular",
+     "es": "En Samsung Internet, el teléfono podía bloquear la instalación",
+     "en": "In Samsung Internet the phone could block the install",
+     "ko": "삼성 인터넷에서 설치하면 폰이 막거나 검사를 물었어요",
+     "zh": "用三星浏览器安装时，手机可能会拦截"
+    },
+    "f": {
+     "pt": "Agora o app pede para abrir no Chrome e instalar por lá",
+     "es": "Ahora la app indica abrirla en Chrome e instalar desde allí",
+     "en": "The app now asks you to open it in Chrome and install there",
+     "ko": "이제 크롬에서 열어 설치하도록 알려 드려요",
+     "zh": "现在会提示用 Chrome 打开后安装"
+    }
    }
-  }
- ]
-},
-{
- "v": "1.0.18",
- "urgent": false,
- "items": [
-  {
-   "p": {
-    "pt": "No navegador, o app não seguia a letra grande do celular",
-    "es": "En el navegador, la app no seguía la letra grande del teléfono",
-    "en": "In the browser, the app ignored your phone’s large text",
-    "ko": "브라우저에서는 폰 글씨를 키워도 앱 글자가 그대로였어요",
-    "zh": "在浏览器中，应用不会跟随手机的大字体"
-   },
-   "f": {
-    "pt": "Em “Mais” agora há “Tamanho da letra”: normal, grande ou muito grande",
-    "es": "En “Más” ahora hay “Tamaño de letra”: normal, grande o muy grande",
-    "en": "“More” now has “Text size”: normal, large or extra large",
-    "ko": "“더 보기”에 “글자 크기”가 생겼어요: 보통·크게·아주 크게",
-    "zh": "“更多”中新增“字体大小”：标准、大、超大"
+  ]
+ },
+ {
+  "v": "1.0.19",
+  "urgent": false,
+  "items": [
+   {
+    "p": {
+     "pt": "Em celular simples o app travava e gastava bateria",
+     "es": "En teléfonos sencillos la app se trababa y gastaba batería",
+     "en": "On low-end phones the app stuttered and drained the battery",
+     "ko": "값싼 폰에서 화면이 버벅이고 배터리를 더 썼어요",
+     "zh": "在低端手机上应用卡顿且耗电"
+    },
+    "f": {
+     "pt": "Tiramos os efeitos pesados: rola mais liso e fica quase igual",
+     "es": "Quitamos los efectos pesados: se desliza más suave y se ve casi igual",
+     "en": "Heavy effects removed: smoother scrolling, nearly the same look",
+     "ko": "무거운 효과를 뺐어요. 더 매끄럽고 모양은 거의 같아요",
+     "zh": "去掉了耗资源的效果：滑动更流畅，外观几乎不变"
+    }
    }
-  }
- ]
-},
-{
- "v": "1.0.17",
- "urgent": false,
- "items": [
-  {
-   "p": {
-    "pt": "Com letra grande no celular, o botão Começar a dormir cobria os tempos e a tela ficava mais larga que o aparelho",
-    "es": "Con letra grande en el móvil, el botón Empezar a dormir tapaba los tiempos y la pantalla quedaba más ancha que el aparato",
-    "en": "With large phone text, the Start sleeping button covered the timer choices and the screen grew wider than the phone",
-    "ko": "폰 글씨를 크게 하면 잠들기 시작 단추가 끄는 시간을 덮고, 화면이 옆으로 넘쳤어요",
-    "zh": "手机字体调大时，开始睡眠按钮会挡住关闭时间，页面还会超出屏幕宽度"
-   },
-   "f": {
-    "pt": "Com letra grande, o botão fica depois das opções e tudo cabe na largura da tela",
-    "es": "Con letra grande, el botón queda después de las opciones y todo cabe a lo ancho",
-    "en": "With large text the button now comes after the choices and everything fits the width",
-    "ko": "큰 글씨에서는 단추가 고르는 것 뒤에 오고, 모두 화면 폭 안에 들어와요",
-    "zh": "大字体时按钮排在选项之后，内容都能在屏幕宽度内显示"
+  ]
+ },
+ {
+  "v": "1.0.18",
+  "urgent": false,
+  "items": [
+   {
+    "p": {
+     "pt": "No navegador, o app não seguia a letra grande do celular",
+     "es": "En el navegador, la app no seguía la letra grande del teléfono",
+     "en": "In the browser, the app ignored your phone’s large text",
+     "ko": "브라우저에서는 폰 글씨를 키워도 앱 글자가 그대로였어요",
+     "zh": "在浏览器中，应用不会跟随手机的大字体"
+    },
+    "f": {
+     "pt": "Em “Mais” agora há “Tamanho da letra”: normal, grande ou muito grande",
+     "es": "En “Más” ahora hay “Tamaño de letra”: normal, grande o muy grande",
+     "en": "“More” now has “Text size”: normal, large or extra large",
+     "ko": "“더 보기”에 “글자 크기”가 생겼어요: 보통·크게·아주 크게",
+     "zh": "“更多”中新增“字体大小”：标准、大、超大"
+    }
    }
-  }
- ]
-},
-{
- "v": "1.0.16",
- "urgent": false,
- "items": [
-  {
-   "p": {
-    "pt": "Com letra grande ou tela pequena, o aviso de atualização cobria botões e os nomes apareciam cortados",
-    "es": "Con letra grande o pantalla pequeña, el aviso de actualización tapaba botones y los nombres salían cortados",
-    "en": "With large text or a small screen, the update notice covered buttons and names were cut off",
-    "ko": "글씨를 크게 하거나 화면이 작으면 업데이트 알림이 단추를 덮고 이름이 잘렸어요",
-    "zh": "使用大字体或小屏幕时，更新提示会挡住按钮，名称显示不全"
-   },
-   "f": {
-    "pt": "O aviso agora fica no topo sem cobrir nada, e as abas de baixo mostram o nome inteiro",
-    "es": "El aviso ahora está arriba sin tapar nada, y las pestañas de abajo muestran el nombre entero",
-    "en": "The notice now sits at the top without covering anything, and the bottom tabs show full names",
-    "ko": "알림은 이제 맨 위에 자리를 잡아 아무것도 안 가리고, 아래 탭 이름이 다 보여요",
-    "zh": "提示现在位于顶部、不遮挡内容，底部标签名称完整显示"
+  ]
+ },
+ {
+  "v": "1.0.17",
+  "urgent": false,
+  "items": [
+   {
+    "p": {
+     "pt": "Com letra grande no celular, o botão Começar a dormir cobria os tempos e a tela ficava mais larga que o aparelho",
+     "es": "Con letra grande en el móvil, el botón Empezar a dormir tapaba los tiempos y la pantalla quedaba más ancha que el aparato",
+     "en": "With large phone text, the Start sleeping button covered the timer choices and the screen grew wider than the phone",
+     "ko": "폰 글씨를 크게 하면 잠들기 시작 단추가 끄는 시간을 덮고, 화면이 옆으로 넘쳤어요",
+     "zh": "手机字体调大时，开始睡眠按钮会挡住关闭时间，页面还会超出屏幕宽度"
+    },
+    "f": {
+     "pt": "Com letra grande, o botão fica depois das opções e tudo cabe na largura da tela",
+     "es": "Con letra grande, el botón queda después de las opciones y todo cabe a lo ancho",
+     "en": "With large text the button now comes after the choices and everything fits the width",
+     "ko": "큰 글씨에서는 단추가 고르는 것 뒤에 오고, 모두 화면 폭 안에 들어와요",
+     "zh": "大字体时按钮排在选项之后，内容都能在屏幕宽度内显示"
+    }
    }
-  }
- ]
-},
-{
- "v": "1.0.15",
- "urgent": false,
- "items": [
-  {
-   "p": {
-    "pt": "A faixa de avisos mostrava o nosso próprio canal no YouTube",
-    "es": "La franja de avisos mostraba nuestro propio canal de YouTube",
-    "en": "The bottom banner showed our own YouTube channel",
-    "ko": "아래 알림 띠에 우리 채널이 다시 보였어요",
-    "zh": "底部提示条里出现了我们自己的 YouTube 频道"
-   },
-   "f": {
-    "pt": "Agora a faixa mostra só outros apps e canais",
-    "es": "Ahora la franja muestra solo otras apps y canales",
-    "en": "The banner now shows only other apps and channels",
-    "ko": "이제 띠에는 다른 앱과 다른 채널만 보여요",
-    "zh": "现在提示条只显示其他应用和频道"
+  ]
+ },
+ {
+  "v": "1.0.16",
+  "urgent": false,
+  "items": [
+   {
+    "p": {
+     "pt": "Com letra grande ou tela pequena, o aviso de atualização cobria botões e os nomes apareciam cortados",
+     "es": "Con letra grande o pantalla pequeña, el aviso de actualización tapaba botones y los nombres salían cortados",
+     "en": "With large text or a small screen, the update notice covered buttons and names were cut off",
+     "ko": "글씨를 크게 하거나 화면이 작으면 업데이트 알림이 단추를 덮고 이름이 잘렸어요",
+     "zh": "使用大字体或小屏幕时，更新提示会挡住按钮，名称显示不全"
+    },
+    "f": {
+     "pt": "O aviso agora fica no topo sem cobrir nada, e as abas de baixo mostram o nome inteiro",
+     "es": "El aviso ahora está arriba sin tapar nada, y las pestañas de abajo muestran el nombre entero",
+     "en": "The notice now sits at the top without covering anything, and the bottom tabs show full names",
+     "ko": "알림은 이제 맨 위에 자리를 잡아 아무것도 안 가리고, 아래 탭 이름이 다 보여요",
+     "zh": "提示现在位于顶部、不遮挡内容，底部标签名称完整显示"
+    }
    }
-  }
- ]
-},
+  ]
+ },
+ {
+  "v": "1.0.15",
+  "urgent": false,
+  "items": [
+   {
+    "p": {
+     "pt": "A faixa de avisos mostrava o nosso próprio canal no YouTube",
+     "es": "La franja de avisos mostraba nuestro propio canal de YouTube",
+     "en": "The bottom banner showed our own YouTube channel",
+     "ko": "아래 알림 띠에 우리 채널이 다시 보였어요",
+     "zh": "底部提示条里出现了我们自己的 YouTube 频道"
+    },
+    "f": {
+     "pt": "Agora a faixa mostra só outros apps e canais",
+     "es": "Ahora la franja muestra solo otras apps y canales",
+     "en": "The banner now shows only other apps and channels",
+     "ko": "이제 띠에는 다른 앱과 다른 채널만 보여요",
+     "zh": "现在提示条只显示其他应用和频道"
+    }
+   }
+  ]
+ },
  {
   "v": "1.0.14",
   "urgent": false,
