@@ -181,7 +181,7 @@ function moveHead(name) {
 
 // ---------- 정보: 채널·사용법·문의 ----------
 const CONTACT = 'contato@duriup.com.br';
-const APP_VERSION = '1.0.21';   // sw.js 의 v · novidades.json 맨 앞 판과 같게
+const APP_VERSION = '1.0.22';   // sw.js 의 v · novidades.json 맨 앞 판과 같게
 const SHARE_URL = 'https://cine.duriup.com.br/';
 const SHARE_TEXT = {
   pt: 'Música de cinema para focar, relaxar e dormir — grátis, no navegador:',
@@ -1160,8 +1160,9 @@ let toastTimer;
 function toast(msg, stay) {
   const el = $('#toast');
   el.textContent = msg; el.hidden = false;
+  document.body.classList.add('toasting');   // :has 대신 — iOS 15 사파리가 다시 안 그릴 수 있음
   clearTimeout(toastTimer);
-  if (!stay) toastTimer = setTimeout(() => (el.hidden = true), 3500);
+  if (!stay) toastTimer = setTimeout(() => { el.hidden = true; document.body.classList.remove('toasting'); }, 3500);
 }
 
 // ---------- 이벤트 ----------

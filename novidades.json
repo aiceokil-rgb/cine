@@ -1,5 +1,27 @@
 [
  {
+  "v": "1.0.22",
+  "urgent": false,
+  "items": [
+   {
+    "p": {
+     "pt": "No Android, o botão do WhatsApp às vezes não abria o aplicativo",
+     "es": "En Android, el botón de WhatsApp a veces no abría la aplicación",
+     "en": "On Android, the WhatsApp button sometimes did not open the app",
+     "ko": "안드로이드에서 WhatsApp 단추를 눌러도 앱이 안 열리는 때가 있었어요",
+     "zh": "在安卓上，点 WhatsApp 按钮有时打不开应用"
+    },
+    "f": {
+     "pt": "Agora abre o WhatsApp direto; se não der, mostra o motivo e deixa copiar o texto",
+     "es": "Ahora abre WhatsApp directamente; si no puede, explica por qué y permite copiar el texto",
+     "en": "It now opens WhatsApp directly; if it can't, it says why and lets you copy the text",
+     "ko": "이제 WhatsApp 앱을 바로 열고, 못 열면 까닭을 알려 주며 글을 복사할 수 있어요",
+     "zh": "现在直接打开 WhatsApp；打不开时会说明原因，并可复制文字"
+    }
+   }
+  ]
+ },
+ {
   "v": "1.0.21",
   "urgent": false,
   "items": [

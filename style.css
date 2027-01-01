@@ -168,7 +168,7 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border: 0; bord
 html.dk-dock body.has-mini #dk-nv.dk-nv-solo { bottom: calc(var(--dk-bottom) + 80px) !important; }
 html.dk-dock body #dk-upbar { bottom: calc(var(--dk-bottom) + 60px); }   /* 떠 있는 ‹ › 위 */
 html.dk-dock body.has-mini #dk-upbar { bottom: calc(var(--dk-bottom) + 132px); }
-body:has(#toast:not([hidden])) #dk-upbar { visibility: hidden; }
+body.toasting #dk-upbar { visibility: hidden; }
 html.dk-dock-off #dk-upbar, .in-player #dk-upbar { display: none; }
 
 /* 타이머 시트 */
