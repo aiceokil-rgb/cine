@@ -1,5 +1,27 @@
 [
  {
+  "v": "1.0.23",
+  "urgent": false,
+  "items": [
+   {
+    "p": {
+     "pt": "O botão \"nova atualização\" às vezes não abria no primeiro toque",
+     "es": "El botón \"nueva actualización\" a veces no se abría al primer toque",
+     "en": "The \"new update\" button sometimes did not open on the first tap",
+     "ko": "\"새 업데이트\" 단추가 처음 눌렀을 때 안 열리는 때가 있었어요",
+     "zh": "“有新更新”按钮有时第一次点击打不开"
+    },
+    "f": {
+     "pt": "Agora a janela abre no primeiro toque; e quem já instalou o app recebe o aviso certo",
+     "es": "Ahora la ventana se abre al primer toque; y quien ya instaló la app ve el aviso correcto",
+     "en": "The window now opens on the first tap, and people who already installed the app see the right message",
+     "ko": "이제 한 번에 열리고, 이미 설치한 분에게는 맞는 안내가 나와요",
+     "zh": "现在点一次就能打开，已安装应用的用户会看到正确的提示"
+    }
+   }
+  ]
+ },
+ {
   "v": "1.0.22",
   "urgent": false,
   "items": [
